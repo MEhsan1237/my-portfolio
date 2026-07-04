@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
 import '../models/stat_model.dart';
@@ -83,7 +82,7 @@ class StatsView extends StatelessWidget {
                   final String suffix = data.value.replaceAll(RegExp(r'[0-9]'), '');
                   return Text(
                     "$current$suffix",
-                    style: GoogleFonts.poppins(
+                    style: AppStyles.heading.copyWith(
                       color: data.color,
                       fontSize: isMobile ? 32 : 36,
                       fontWeight: FontWeight.w800,
@@ -99,11 +98,7 @@ class StatsView extends StatelessWidget {
           Text(
             data.label,
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
-              color: Colors.white.withValues(alpha: 0.7),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppStyles.detailLabel.copyWith(fontSize: 12),
           ),
         ],
       ),

@@ -3,14 +3,81 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
 import 'package:url_launcher/url_launcher.dart';
+ 
 import '../view_models/contact_view_model.dart';
 
-class ContactMeView extends StatelessWidget {
+class ContactMeView extends StatefulWidget {
   final bool animate;
   final Function(int)? onFooterNav;
-  final ContactViewModel viewModel = ContactViewModel();
 
-  ContactMeView({super.key, this.onFooterNav, this.animate = false});
+  const ContactMeView({super.key, this.onFooterNav, this.animate = false});
+
+  @override
+  State<ContactMeView> createState() => _ContactMeViewState();
+}
+
+class _ContactMeViewState extends State<ContactMeView> {
+  final ContactViewModel viewModel = ContactViewModel();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _messageController = TextEditingController();
+  bool _isSending = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitForm() async {
+    final validationError = viewModel.validateForm(
+      name: _nameController.text,
+      email: _emailController.text,
+      message: _messageController.text,
+    );
+
+    if (validationError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(validationError, style: const TextStyle(color: Colors.white)),
+          backgroundColor: Colors.red.shade300,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSending = true);
+
+    final success = await viewModel.submitMessage(
+      name: _nameController.text,
+      email: _emailController.text,
+      message: _messageController.text,
+    );
+
+    if (mounted) {
+      setState(() => _isSending = false);
+      if (success) {
+        _nameController.clear();
+        _emailController.clear();
+        _messageController.clear();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Message sent successfully!", style: TextStyle(color: AppColors.textPrimary)),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text("Failed to send message. Please try again.", style: TextStyle(color: Colors.white)),
+            backgroundColor: Colors.red.shade200,
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +141,7 @@ class ContactMeView extends StatelessWidget {
           ),
         ),
       ],
-    ).animate(target: animate ? 1 : 0).fadeIn(duration: 1000.ms).slideY(begin: 0.2, duration: 1000.ms);
+    ).animate(target: widget.animate ? 1 : 0).fadeIn(duration: 1000.ms).slideY(begin: 0.2, duration: 1000.ms);
   }
 
   Widget _buildContactInfo(Size size) {
@@ -104,7 +171,7 @@ class ContactMeView extends StatelessWidget {
           )).toList(),
         ),
       ],
-    ).animate(target: animate ? 1 : 0).fadeIn(delay: 200.ms, duration: 1000.ms).slideX(begin: -0.1, duration: 1000.ms);
+    ).animate(target: widget.animate ? 1 : 0).fadeIn(delay: 200.ms, duration: 1000.ms).slideX(begin: -0.1, duration: 1000.ms);
   }
 
   Widget _contactItem(IconData icon, String label, String value, Size size) {
@@ -178,20 +245,21 @@ class ContactMeView extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _textField("Name", size),
+          _textField("Name", size, controller: _nameController),
           SizedBox(height: size.height * 0.02),
-          _textField("Email", size),
+          _textField("Email", size, controller: _emailController),
           SizedBox(height: size.height * 0.02),
-          _textField("Message", size, maxLines: 5),
+          _textField("Message", size, maxLines: 5, controller: _messageController),
           SizedBox(height: size.height * 0.03),
           _submitButton(),
         ],
       ),
-    ).animate(target: animate ? 1 : 0).fadeIn(delay: 400.ms, duration: 1000.ms).slideX(begin: 0.1, duration: 1000.ms);
+    ).animate(target: widget.animate ? 1 : 0).fadeIn(delay: 400.ms, duration: 1000.ms).slideX(begin: 0.1, duration: 1000.ms);
   }
 
-  Widget _textField(String label, Size size, {int maxLines = 1}) {
+  Widget _textField(String label, Size size, {int maxLines = 1, required TextEditingController controller}) {
     return TextField(
+      controller: controller,
       maxLines: maxLines,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
@@ -219,36 +287,45 @@ class ContactMeView extends StatelessWidget {
 
   Widget _submitButton() {
     return HoverItem(
-      builder: (isHovered) => AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: double.infinity,
-        height: 48,
-        decoration: BoxDecoration(
-          gradient: isHovered 
-            ? AppColors.primaryGradient 
-            : LinearGradient(
-                colors: [
-                  AppColors.primary.withValues(alpha: 0.3),
-                  AppColors.secondary.withValues(alpha: 0.3),
-                ],
-              ),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: isHovered ? 0.4 : 0.1),
-              blurRadius: isHovered ? 20 : 10,
-              offset: isHovered ? const Offset(0, 8) : const Offset(0, 4),
-            )
-          ],
-        ),
-        child: Center(
-          child: Text(
-            "Send Message",
-            style: AppStyles.navItem.copyWith(
-              color: isHovered ? Colors.white : Colors.white.withValues(alpha: 0.7),
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+      builder: (isHovered) => GestureDetector(
+        onTap: _isSending ? null : _submitForm,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          width: double.infinity,
+          height: 48,
+          decoration: BoxDecoration(
+            gradient: isHovered
+              ? AppColors.primaryGradient
+              : LinearGradient(
+                  colors: [
+                    AppColors.primary.withValues(alpha: 0.3),
+                    AppColors.secondary.withValues(alpha: 0.3),
+                  ],
+                ),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: isHovered ? 0.4 : 0.1),
+                blurRadius: isHovered ? 20 : 10,
+                offset: isHovered ? const Offset(0, 8) : const Offset(0, 4),
+              )
+            ],
+          ),
+          child: Center(
+            child: _isSending
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5)
+                )
+              : Text(
+                  "Send Message",
+                  style: AppStyles.navItem.copyWith(
+                    color: isHovered ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
           ),
         ),
       ).animate(target: isHovered ? 1 : 0).scale(end: const Offset(1.02, 1.02)),
@@ -329,9 +406,9 @@ class ContactMeView extends StatelessWidget {
           _footerLink("Journey", 2),
           _footerLink("Projects", 3),
           _footerLink("Skills", 5),
-          _footerLink("Education", 7),
-          _footerLink("Reviews", 8),
-          _footerLink("Contact", 9),
+          _footerLink("Education", 6),
+          _footerLink("Reviews", 7),
+          _footerLink("Contact", 8),
         ], size),
         _footerLinkColumn("TECH STACK", [
           _footerLink("Flutter & Dart", 5),
@@ -341,10 +418,10 @@ class ContactMeView extends StatelessWidget {
           _footerLink("UI/UX Design", 4),
         ], size),
         if (!isMobile) _footerLinkColumn("LATEST PROJECTS", [
-          _footerText("News Insight Pro"),
-          _footerText("LifeLine Blood"),
-          _footerText("UrbanStore"),
-          _footerText("SwiftTask"),
+          _footerLink("News Insight Pro", 3),
+          _footerLink("LifeLine Blood", 3),
+          _footerLink("UrbanStore", 3),
+          _footerLink("SwiftTask", 3),
         ], size),
       ],
     );
@@ -367,7 +444,7 @@ class ContactMeView extends StatelessWidget {
   Widget _footerLink(String label, int index) {
     return HoverItem(
       builder: (isHovered) => GestureDetector(
-        onTap: () => onFooterNav?.call(index),
+        onTap: () => widget.onFooterNav?.call(index),
         child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(
@@ -378,19 +455,6 @@ class ContactMeView extends StatelessWidget {
               fontWeight: isHovered ? FontWeight.bold : FontWeight.normal,
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _footerText(String label) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        label,
-        style: AppStyles.body.copyWith(
-          color: Colors.white.withValues(alpha: 0.5),
-          fontSize: 14,
         ),
       ),
     );

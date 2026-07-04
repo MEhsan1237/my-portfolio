@@ -45,7 +45,7 @@ class ProjectsViewModel {
       tags: ["Flutter", "Vaccine", "Graphs"],
     ),
     ProjectModel(
-      title: "Food App UI",
+      title: "Food Panda UI",
       image: "assets/images/food.one.png",
       description: "Delicious UI design for food delivery and restaurant booking.",
       url: "https://github.com/MEhsan1237/Food_Panda_App",

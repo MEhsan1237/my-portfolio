@@ -59,11 +59,13 @@ class _PartnersViewState extends State<PartnersView> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    
     return SectionAnimation(
       animate: widget.animate,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 40),
-        margin: const EdgeInsets.only(bottom: 80), // Increased space before Contact
+        margin: EdgeInsets.only(bottom: size.height * 0.08), // Responsive space before Contact
         child: Column(
           children: [
             // Row 1: Left to Right
@@ -79,7 +81,7 @@ class _PartnersViewState extends State<PartnersView> {
                 },
               ),
             ),
-            const SizedBox(height: 30),
+            SizedBox(height: size.height * 0.03),
             // Row 2: Right to Left
             SizedBox(
               height: 60,

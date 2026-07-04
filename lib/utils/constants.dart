@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 class AppColors {
   static const Color primary = Color(0xFF6366F1); // Modern Indigo
@@ -9,6 +8,7 @@ class AppColors {
   static const Color background = Color(0xFF0F172A); // Slate 900
   static const Color surface = Color(0xFF1E293B); // Slate 800
   static const Color textPrimary = Colors.white;
+
   static const Color textSecondary = Color(0xFF94A3B8); // Slate 400
   
   static const LinearGradient primaryGradient = LinearGradient(

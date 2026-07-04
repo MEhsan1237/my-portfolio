@@ -1,6 +1,10 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/views/home_view.dart';
 import 'package:practice_web/views/about_me_view.dart';
@@ -13,9 +17,14 @@ import 'package:practice_web/views/qualification_view.dart';
 import 'package:practice_web/views/reviews_view.dart';
 import 'package:practice_web/views/partners_view.dart';
 import 'package:practice_web/views/contact_me_view.dart';
+import 'package:practice_web/views/loading_view.dart';
 import 'package:practice_web/animation/animated_background.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 
@@ -55,12 +64,22 @@ class _MyWebAppState extends State<MyWebApp> {
   
   int _activeIndex = 0;
   bool _showBackToTop = false;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _animatedSections[0] = true; // Home is visible by default
     _scrollController.addListener(_onScroll);
+    
+    // Simulate loading time
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    });
   }
 
   @override
@@ -152,106 +171,117 @@ class _MyWebAppState extends State<MyWebApp> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(80),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+      appBar: _isLoading
+          ? null
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(80),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.3),
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                ),
-                child: AppBar(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  centerTitle: false,
-                  title: _buildLogo(),
-                  actions: isMobile 
-                    ? null 
-                    : [
-                        _navItem("Home", 0),
-                        _navItem("About", 1),
-                        _navItem("Journey", 2),
-                        _navItem("Projects", 3),
-                        _navItem("Services", 4),
-                        _navItem("Skills", 5),
-                        _navItem("Education", 6),
-                        _navItem("Reviews", 7),
-                        _navItem("Contact", 8),
-                        const SizedBox(width: 20),
-                      ],
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                      ),
+                      child: AppBar(
+                        backgroundColor: Colors.transparent,
+                        elevation: 0,
+                        centerTitle: false,
+                        title: _buildLogo(),
+                        actions: isMobile
+                            ? null
+                            : [
+                                _navItem("Home", 0),
+                                _navItem("About", 1),
+                                _navItem("Journey", 2),
+                                _navItem("Projects", 3),
+                                _navItem("Services", 4),
+                                _navItem("Skills", 5),
+                                _navItem("Education", 6),
+                                _navItem("Reviews", 7),
+                                _navItem("Contact", 8),
+                                const SizedBox(width: 20),
+                              ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-      drawer: isMobile ? _buildDrawer() : null,
-      floatingActionButton: _showBackToTop 
-        ? FloatingActionButton(
-            mini: true,
-            onPressed: () => _onMenuClick(0),
-            backgroundColor: AppColors.surface,
-            child: const Icon(Icons.keyboard_arrow_up, color: Colors.white),
-          )
-        : null,
+      drawer: isMobile && !_isLoading ? _buildDrawer() : null,
+      floatingActionButton: _showBackToTop && !_isLoading
+          ? FloatingActionButton(
+              mini: true,
+              onPressed: () => _onMenuClick(0),
+              backgroundColor: AppColors.surface,
+              child: const Icon(Icons.keyboard_arrow_up, color: Colors.white),
+            )
+          : null,
       body: Stack(
         children: [
+          // Global Persistent Background
           Container(decoration: const BoxDecoration(gradient: AppColors.backgroundGradient)),
           const AnimatedBackground(),
-          SingleChildScrollView(
-            controller: _scrollController,
-            child: Column(
-              children: [
-                HomeView(key: _keys[0]),
-                
-                // About Section with Stats tracked separately
-                AboutMeView(
-                  key: _keys[1], 
-                  animate: _animatedSections[1],
-                  statsKey: _keys[2],
-                  animateStats: _animatedSections[2],
-                ),
-                
-                ExperienceView(key: _keys[3], animate: _animatedSections[3]),
-                
-                // Projects Section with rows tracked separately
-                ProjectsView(
-                  key: _keys[4], 
-                  animateRow1: _animatedSections[4],
-                  row2Key: _keys[5],
-                  animateRow2: _animatedSections[5],
-                  row3Key: _keys[6],
-                  animateRow3: _animatedSections[6],
-                ),
-                
-                ServicesView(key: _keys[7], animate: _animatedSections[7]),
-                
-                // Methodology Section with Core and Tools tracked separately
-                MethodologyView(
-                  key: _keys[8], 
-                  animateCore: _animatedSections[8],
-                  toolsKey: _keys[9],
-                  animateTools: _animatedSections[9],
-                ),
 
-                LanguagesView(key: _keys[10], animate: _animatedSections[10]),
-                QualificationView(key: _keys[11], animate: _animatedSections[11]),
-                ReviewsView(key: _keys[12], animate: _animatedSections[12]),
-                PartnersView(key: _keys[14], animate: _animatedSections[14]),
-                ContactMeView(
-                  key: _keys[13],
-                  animate: _animatedSections[13],
-                  onFooterNav: (index) => _onMenuClick(index),
-                ),
-              ],
-            ),
+          // Transition between Loading and Content
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 1000),
+            child: _isLoading
+                ? const LoadingView(key: ValueKey('loading'))
+                : SingleChildScrollView(
+                    key: const ValueKey('content'),
+                    controller: _scrollController,
+                    child: Column(
+                      children: [
+                        HomeView(key: _keys[0]),
+
+                        // About Section with Stats tracked separately
+                        AboutMeView(
+                          key: _keys[1],
+                          animate: _animatedSections[1],
+                          statsKey: _keys[2],
+                          animateStats: _animatedSections[2],
+                        ),
+
+                        ExperienceView(key: _keys[3], animate: _animatedSections[3]),
+
+                        // Projects Section with rows tracked separately
+                        ProjectsView(
+                          key: _keys[4],
+                          animateRow1: _animatedSections[4],
+                          row2Key: _keys[5],
+                          animateRow2: _animatedSections[5],
+                          row3Key: _keys[6],
+                          animateRow3: _animatedSections[6],
+                        ),
+
+                        ServicesView(key: _keys[7], animate: _animatedSections[7]),
+
+                        // Methodology Section with Core and Tools tracked separately
+                        MethodologyView(
+                          key: _keys[8],
+                          animateCore: _animatedSections[8],
+                          toolsKey: _keys[9],
+                          animateTools: _animatedSections[9],
+                        ),
+
+                        LanguagesView(key: _keys[10], animate: _animatedSections[10]),
+                        QualificationView(key: _keys[11], animate: _animatedSections[11]),
+                        ReviewsView(key: _keys[12], animate: _animatedSections[12]),
+                        PartnersView(key: _keys[14], animate: _animatedSections[14]),
+                        ContactMeView(
+                          key: _keys[13],
+                          animate: _animatedSections[13],
+                          onFooterNav: (index) => _onMenuClick(index),
+                        ),
+                      ],
+                    ),
+                  ),
           ),
         ],
       ),

@@ -30,22 +30,22 @@ class HomeView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildProfileImage(size),
-              const SizedBox(height: 40),
-              _buildTextContent(context, true),
-              const SizedBox(height: 50),
+              SizedBox(height: size.height * 0.04),
+              _buildTextContent(context, true, size),
+              SizedBox(height: size.height * 0.05),
             ],
           )
         : Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(flex: 3, child: _buildTextContent(context, false)),
+              Expanded(flex: 3, child: _buildTextContent(context, false, size)),
               Expanded(flex: 2, child: _buildProfileImage(size)),
             ],
           ),
     );
   }
 
-  Widget _buildTextContent(BuildContext context, bool centered) {
+  Widget _buildTextContent(BuildContext context, bool centered, Size size) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -62,16 +62,19 @@ class HomeView extends StatelessWidget {
             style: AppStyles.sectionTag,
           ),
         ).animate().fadeIn(duration: 1000.ms).slideX(begin: -0.2),
-        const SizedBox(height: 24),
+        SizedBox(height: size.height * 0.024),
         _buildAnimatedName(centered).animate().fadeIn(delay: 200.ms, duration: 1000.ms).slideX(begin: -0.2),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+        SizedBox(height: size.height * 0.016),
+        Wrap(
+          alignment: centered ? WrapAlignment.center : WrapAlignment.start,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               "I'm a ",
-              style: AppStyles.subHeading.copyWith(fontSize: centered ? 20 : 28),
+              style: AppStyles.subHeading.copyWith(
+                fontSize: centered ? 20 : 28,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             DefaultTextStyle(
               style: AppStyles.subHeading.copyWith(
@@ -92,13 +95,13 @@ class HomeView extends StatelessWidget {
             ),
           ],
         ).animate().fadeIn(delay: 400.ms, duration: 1000.ms).slideX(begin: -0.2),
-        const SizedBox(height: 24),
+        SizedBox(height: size.height * 0.024),
         Text(
           viewModel.description,
           textAlign: centered ? TextAlign.center : TextAlign.start,
           style: AppStyles.body.copyWith(fontSize: 18),
         ).animate().fadeIn(delay: 600.ms, duration: 1000.ms).slideX(begin: -0.2),
-        const SizedBox(height: 40),
+        SizedBox(height: size.height * 0.04),
         _buildActionButtons(centered).animate().fadeIn(delay: 800.ms, duration: 1000.ms).slideY(begin: 0.2),
       ],
     );
@@ -232,6 +235,8 @@ class HomeView extends StatelessWidget {
             child: Image.asset(
               viewModel.profileImage,
               fit: BoxFit.cover,
+              filterQuality: FilterQuality.high,
+              isAntiAlias: true,
             ),
           ),
         ).animate(onPlay: (c) => c.repeat(reverse: true))

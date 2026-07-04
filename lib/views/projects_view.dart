@@ -127,6 +127,8 @@ class ProjectsView extends StatelessWidget {
                 height: 200,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                filterQuality: FilterQuality.high,
+                isAntiAlias: true,
               ),
             ),
             Padding(

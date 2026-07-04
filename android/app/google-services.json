@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "258908424758",
+    "project_id": "ehsan-portfolio-7c90e",
+    "storage_bucket": "ehsan-portfolio-7c90e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:258908424758:android:784130cb7adeec5f9ca697",
+        "android_client_info": {
+          "package_name": "com.example.practice_web"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBenwPBllrIIaGRE2wAThdQVVwyHnSSnks"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

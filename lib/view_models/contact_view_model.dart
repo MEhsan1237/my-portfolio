@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../models/social_model.dart';
+
 
 class ContactViewModel {
   final String headerTag = "CONTACT ME";
@@ -18,4 +20,35 @@ class ContactViewModel {
   ];
 
   final String footerDescription = "A passionate developer focused on building high-end, production-ready applications with Flutter and the MERN stack. Turning complex problems into elegant digital solutions.";
+
+  // MVVM Logic
+  String? validateForm({required String name, required String email, required String message}) {
+    if (name.isEmpty || email.isEmpty || message.isEmpty) {
+      return "Please fill all fields";
+    }
+    if (!email.contains('@') || !email.contains('.')) {
+      return "Please enter a valid email address";
+    }
+    return null; // Valid
+  }
+
+  Future<bool> submitMessage({
+    required String name,
+    required String email,
+    required String message,
+  }) async {
+    try {
+      await FirebaseFirestore.instance.collection('messages').add({
+        'name': name.trim(),
+        'email': email.trim(),
+        'message': message.trim(),
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+      return true;
+    } catch (e) {
+      debugPrint("Error sending message: $e");
+      return false;
+    }
+  }
 }
+

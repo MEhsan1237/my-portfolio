@@ -178,8 +178,9 @@ class _ReviewsViewState extends State<ReviewsView> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.primary, width: 2),
                           image: DecorationImage(
-                            image: NetworkImage(data.image),
+                            image: AssetImage(data.image),
                             fit: BoxFit.cover,
+                            filterQuality: FilterQuality.high,
                           ),
                           boxShadow: [
                             BoxShadow(

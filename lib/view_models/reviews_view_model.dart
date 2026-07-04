@@ -3,31 +3,36 @@ import '../models/review_model.dart';
 class ReviewsViewModel {
   final List<ReviewModel> reviews = [
     ReviewModel(
-      name: "Alex Thompson",
-      role: "CEO at TechFlow",
-      review: "Ehsan is an exceptional developer. He transformed our complex requirements into a seamless, high-performance Flutter application. His attention to detail and UI/UX expertise is truly world-class.",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop",
+      name: "David Wilson",
+      role: "Founder & CEO",
+      review:
+          "Ehsan exceeded our expectations by delivering a high-performance application with exceptional quality and precision. His technical expertise, problem-solving skills, and dedication ensured a smooth and successful project from start to finish.",
+      image: "assets/images/david.wilson.png",
       rating: 5.0,
     ),
     ReviewModel(
-      name: "Sarah Jenkins",
-      role: "Product Manager",
-      review: "Working with Ehsan was a game-changer for our startup. He didn't just code; he provided valuable insights that improved our product's user flow significantly.",
-      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop",
-      rating: 5.0,
-    ),
-    ReviewModel(
-      name: "David Chen",
-      role: "Founder of GlobalPay",
-      review: "The level of professionalism and technical mastery Ehsan brings to the table is rare. He delivered our fintech solution ahead of schedule with zero compromises on security or performance.",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop",
-      rating: 5.0,
-    ),
-    ReviewModel(
-      name: "Emily Rodriguez",
+      name: "Olivia Martin",
       role: "Creative Director",
-      review: "Ehsan has a unique ability to bridge the gap between design and development. The animations and transitions he implemented in our app are incredibly smooth and visually stunning.",
-      image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop",
+      review:
+          "Ehsan transformed our vision into a polished, user-friendly product with remarkable attention to detail. His creativity, communication, and commitment to quality made the entire development process smooth and enjoyable.",
+
+      image: "assets/images/olivia.martin.png",
+      rating: 5.0,
+    ),
+    ReviewModel(
+      name: "Ryan Thompson",
+      role: "IT Director",
+      review:
+          "Ehsan demonstrated exceptional technical expertise and professionalism throughout the project. He delivered a scalable, high-quality solution on time, exceeding our expectations with outstanding performance and reliability.",
+      image: "assets/images/ryan.thompson.png",
+      rating: 5.0,
+    ),
+    ReviewModel(
+      name: "Sophia Brown",
+      role: "Product Manager",
+      review:
+          "Ehsan has a unique ability to bridge the gap between design and development. The animations and transitions he implemented in our app are incredibly smooth and visually stunning.",
+      image: "assets/images/sophia.brown.png",
       rating: 4.9,
     ),
   ];

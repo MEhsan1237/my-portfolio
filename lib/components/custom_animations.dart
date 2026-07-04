@@ -97,7 +97,7 @@ class CustomHoverCard extends StatelessWidget {
             ],
           ),
           transform: (liftUp && isHovered)
-              ? (Matrix4.identity()..translate(10.0, -10.0, 0.0))
+              ? Matrix4.translationValues(10.0, -10.0, 0.0)
               : Matrix4.identity(),
           child: builder != null ? builder!(isHovered) : child,
         ),
