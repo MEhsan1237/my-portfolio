@@ -158,9 +158,37 @@ class _ContactMeViewState extends State<ContactMeView> {
           style: AppStyles.body,
         ),
         SizedBox(height: size.height * 0.04),
-        _contactItem(Icons.email_outlined, "Email", viewModel.email, size),
+        _contactItem(
+          Icons.email_outlined, 
+          "Email", 
+          viewModel.email, 
+          size,
+          trailing: IconButton(
+            onPressed: viewModel.sendEmail,
+            icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+            tooltip: "Send email",
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.secondary.withValues(alpha: 0.2),
+              padding: const EdgeInsets.all(10),
+            ),
+          ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
+        ),
         SizedBox(height: size.height * 0.02),
-        _contactItem(Icons.phone_outlined, "Phone", viewModel.phone, size),
+        _contactItem(
+          Icons.phone_outlined, 
+          "Phone", 
+          viewModel.phone, 
+          size,
+          trailing: IconButton(
+            onPressed: viewModel.makePhoneCall,
+            icon: const Icon(Icons.call_rounded, color: Colors.white, size: 18),
+            tooltip: "Call now",
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+              padding: const EdgeInsets.all(10),
+            ),
+          ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
+        ),
         SizedBox(height: size.height * 0.02),
         _contactItem(Icons.location_on_outlined, "Location", viewModel.location, size),
         SizedBox(height: size.height * 0.04),
@@ -174,7 +202,7 @@ class _ContactMeViewState extends State<ContactMeView> {
     ).animate(target: widget.animate ? 1 : 0).fadeIn(delay: 200.ms, duration: 1000.ms).slideX(begin: -0.1, duration: 1000.ms);
   }
 
-  Widget _contactItem(IconData icon, String label, String value, Size size) {
+  Widget _contactItem(IconData icon, String label, String value, Size size, {Widget? trailing}) {
     return Row(
       children: [
         Container(
@@ -186,13 +214,22 @@ class _ContactMeViewState extends State<ContactMeView> {
           child: Icon(icon, color: AppColors.primary, size: 20),
         ),
         const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: AppStyles.body.copyWith(fontSize: 12)),
-            Text(value, style: AppStyles.contactLabel),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: AppStyles.body.copyWith(fontSize: 12)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(value, style: AppStyles.contactLabel),
+              ),
+            ],
+          ),
         ),
+        if (trailing != null) ...[
+          const SizedBox(width: 10),
+          trailing,
+        ],
       ],
     );
   }
