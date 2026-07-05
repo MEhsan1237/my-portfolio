@@ -11,7 +11,7 @@ class SkillsViewModel {
     SkillModel(title: "Flutter & Dart", level: 0.95, icon: FontAwesomeIcons.flutter, color: Colors.blue),
     SkillModel(title: "React.js & Next.js", level: 0.85, icon: FontAwesomeIcons.react, color: Colors.cyan),
     SkillModel(title: "Node.js & Express", level: 0.80, icon: FontAwesomeIcons.nodeJs, color: Colors.green),
-    SkillModel(title: "Clean Architecture", level: 0.90, icon: FontAwesomeIcons.code, color: Colors.indigoAccent),
+    SkillModel(title: "Scalable Architecture", level: 0.90, icon: FontAwesomeIcons.code, color: Colors.indigoAccent),
   ];
 
   final List<SkillModel> toolSkills = [

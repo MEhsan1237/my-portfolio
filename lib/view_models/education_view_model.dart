@@ -3,8 +3,8 @@ import 'package:practice_web/utils/constants.dart';
 import '../models/education_model.dart';
 
 class EducationViewModel {
-  final String headerTag = "MY JOURNEY";
-  final String headerTitle = "Education & Background";
+  final String headerTag = "Education";
+  final String headerTitle = "Academic Background";
 
   final List<EducationModel> education = [
     EducationModel(

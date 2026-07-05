@@ -93,7 +93,7 @@ class ProjectsView extends StatelessWidget {
         ),
         SizedBox(height: size.height * 0.016),
         Text(
-          "Featured Projects",
+          "Highlighted Projects",
           style: AppStyles.heading.copyWith(fontSize: 32),
         ),
         SizedBox(height: size.height * 0.02),

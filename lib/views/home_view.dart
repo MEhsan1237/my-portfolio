@@ -144,44 +144,47 @@ class HomeView extends StatelessWidget {
       runSpacing: 20,
       alignment: centered ? WrapAlignment.center : WrapAlignment.start,
       children: [
-        _buildButton("Download CV", Icons.download, true),
+        _buildButton("Download CV", Icons.download, true, onTap: viewModel.downloadCV),
       ],
     );
   }
 
-  Widget _buildButton(String label, IconData icon, bool primary) {
+  Widget _buildButton(String label, IconData icon, bool primary, {VoidCallback? onTap}) {
     return HoverItem(
-      builder: (isHovered) => Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        decoration: BoxDecoration(
-          gradient: isHovered 
-            ? LinearGradient(
-                colors: [AppColors.accent, AppColors.primary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+      builder: (isHovered) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          decoration: BoxDecoration(
+            gradient: isHovered 
+              ? LinearGradient(
+                  colors: [AppColors.accent, AppColors.primary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : AppColors.primaryGradient,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: isHovered ? 0.5 : 0.3),
+                blurRadius: isHovered ? 20 : 15,
+                offset: Offset(0, isHovered ? 10 : 6),
               )
-            : AppColors.primaryGradient,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: isHovered ? 0.5 : 0.3),
-              blurRadius: isHovered ? 20 : 15,
-              offset: Offset(0, isHovered ? 10 : 6),
-            )
-          ],
-        ),
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: Colors.white, size: 18),
-              const SizedBox(width: 10),
-              Text(
-                label,
-                style: AppStyles.navItem.copyWith(fontWeight: FontWeight.bold, fontSize: 14),
-              ),
             ],
+          ),
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: Colors.white, size: 18),
+                const SizedBox(width: 10),
+                Text(
+                  label,
+                  style: AppStyles.navItem.copyWith(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+              ],
+            ),
           ),
         ),
       ).animate(target: isHovered ? 1 : 0)

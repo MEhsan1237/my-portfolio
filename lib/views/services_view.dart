@@ -78,7 +78,7 @@ class ServicesView extends StatelessWidget {
         ),
         SizedBox(height: size.height * 0.016),
         Text(
-          "Solutions I Provide",
+          "How I Can Help",
           textAlign: TextAlign.center,
           style: AppStyles.heading.copyWith(fontSize: 32),
         ),
