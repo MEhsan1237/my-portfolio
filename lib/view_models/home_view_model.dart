@@ -19,8 +19,12 @@ class HomeViewModel {
 
   Future<void> downloadCV() async {
     try {
-      final Uri url = Uri.parse(cvUrl);
-      // Directly launching without canLaunchUrl check because it often fails for local assets on web
+      // Dynamic URL detection: This works on both Localhost and GitHub Pages
+      final String baseUrl = Uri.base.origin + Uri.base.path;
+      final String fullCvUrl = baseUrl.endsWith('/') ? '${baseUrl}cv.pdf' : '$baseUrl/cv.pdf';
+      
+      final Uri url = Uri.parse(fullCvUrl);
+
       await launchUrl(
         url, 
         mode: LaunchMode.externalApplication,
