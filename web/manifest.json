@@ -1,11 +1,11 @@
 {
-    "name": "practice_web",
-    "short_name": "practice_web",
+    "name": "Ehsan Portfolio",
+    "short_name": "Ehsan Portfolio",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Muhammad Ehsan - Professional Portfolio & Software Engineer Showcase.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

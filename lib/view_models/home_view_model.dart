@@ -12,7 +12,7 @@ class HomeViewModel {
     "UI/UX Enthusiast.",
   ];
   final String description = "Architecting and developing scalable, production-ready mobile and web applications with modern technologies, clean architecture, and strong focus on performance.";
-  final String profileImage = "assets/images/me_dp.one.png";
+  final String profileImage = "assets/images/profile.mine.png";
   
   // Relative path to the file in your 'web' folder
   final String cvUrl = "cv.pdf"; 
