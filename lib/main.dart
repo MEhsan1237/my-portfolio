@@ -27,7 +27,6 @@ void main() async {
   );
   runApp(const MyApp());
 }
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -58,7 +57,7 @@ class MyWebApp extends StatefulWidget {
 class _MyWebAppState extends State<MyWebApp> {
   final ScrollController _scrollController = ScrollController();
   
-  // Increase keys to track sub-sections independently
+
   final List<GlobalKey> _keys = List.generate(15, (index) => GlobalKey());
   final List<bool> _animatedSections = List.filled(15, false);
   
