@@ -1,0 +1,3 @@
+- [x] Remove details container from `AboutMeView`
+- [x] Add consistent `SizedBox` spacing between sections in `main.dart`
+- [x] Verify the layout and spacing

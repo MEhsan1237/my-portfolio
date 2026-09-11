@@ -238,6 +238,7 @@ class _MyWebAppState extends State<MyWebApp> {
                     child: Column(
                       children: [
                         HomeView(key: _keys[0]),
+                        const SizedBox(height: 100),
 
                         // About Section with Stats tracked separately
                         AboutMeView(
@@ -246,8 +247,10 @@ class _MyWebAppState extends State<MyWebApp> {
                           statsKey: _keys[2],
                           animateStats: _animatedSections[2],
                         ),
+                        const SizedBox(height: 100),
 
                         ExperienceView(key: _keys[3], animate: _animatedSections[3]),
+                        const SizedBox(height: 100),
 
                         // Projects Section with rows tracked separately
                         ProjectsView(
@@ -258,8 +261,10 @@ class _MyWebAppState extends State<MyWebApp> {
                           row3Key: _keys[6],
                           animateRow3: _animatedSections[6],
                         ),
+                        const SizedBox(height: 100),
 
                         ServicesView(key: _keys[7], animate: _animatedSections[7]),
+                        const SizedBox(height: 100),
 
                         // Methodology Section with Core and Tools tracked separately
                         MethodologyView(
@@ -268,11 +273,16 @@ class _MyWebAppState extends State<MyWebApp> {
                           toolsKey: _keys[9],
                           animateTools: _animatedSections[9],
                         ),
+                        const SizedBox(height: 100),
 
                         LanguagesView(key: _keys[10], animate: _animatedSections[10]),
+                        const SizedBox(height: 50),
                         QualificationView(key: _keys[11], animate: _animatedSections[11]),
+                        const SizedBox(height: 50),
                         ReviewsView(key: _keys[12], animate: _animatedSections[12]),
+                        const SizedBox(height: 50),
                         PartnersView(key: _keys[14], animate: _animatedSections[14]),
+                        const SizedBox(height: 50),
                         ContactMeView(
                           key: _keys[13],
                           animate: _animatedSections[13],

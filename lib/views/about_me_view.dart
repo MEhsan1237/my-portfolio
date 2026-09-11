@@ -279,8 +279,6 @@ class AboutMeView extends StatelessWidget {
           runSpacing: 20,
           children: viewModel.expertise.map((exp) => _buildExpertiseCard(exp.title, exp.icon, exp.color, size)).toList(),
         ),
-        SizedBox(height: size.height * 0.05),
-        _buildDetailsGrid(size),
         // SizedBox(height: size.height * 0.05),
         // _buildHireButton(size),
       ],
@@ -319,69 +317,6 @@ class AboutMeView extends StatelessWidget {
           ],
         ),
       ).animate(target: isHovered ? 1 : 0).moveY(end: -5),
-    );
-  }
-
-  Widget _buildDetailsGrid(Size size) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-      ),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: viewModel.details.map((detail) => _detailItem(detail.label, detail.value, detail.icon, detail.color, size)).toList(),
-      ),
-    );
-  }
-
-  Widget _detailItem(String label, String value, IconData icon, Color color, Size size) {
-    return HoverItem(
-      builder: (isHovered) => AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        decoration: BoxDecoration(
-          color: isHovered ? color.withValues(alpha: 0.1) : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isHovered ? color.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.05),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color, size: 16),
-            ),
-            SizedBox(width: size.width * 0.01),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: AppStyles.detailLabel.copyWith(
-                    color: isHovered ? color : AppColors.textSecondary,
-                  ),
-                ),
-                SizedBox(height: size.height * 0.005),
-                Text(
-                  value,
-                  style: AppStyles.detailValue,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ).animate(target: isHovered ? 1 : 0).scale(end: const Offset(1.02, 1.02)),
     );
   }
 
