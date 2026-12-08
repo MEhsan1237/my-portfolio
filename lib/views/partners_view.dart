@@ -1,9 +1,8 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
-import '../view_models/partners_view_model.dart';
+import 'package:practice_web/utils/constants.dart';
 import '../models/partner_model.dart';
+import '../view_models/partners_view_model.dart';
 
 class PartnersView extends StatefulWidget {
   final bool animate;
@@ -13,118 +12,162 @@ class PartnersView extends StatefulWidget {
   State<PartnersView> createState() => _PartnersViewState();
 }
 
-class _PartnersViewState extends State<PartnersView> {
+class _PartnersViewState extends State<PartnersView>
+    with SingleTickerProviderStateMixin {
+  static const double _itemWidth = 230.0;
+
   final PartnersViewModel viewModel = PartnersViewModel();
-  late ScrollController _controller1;
-  late ScrollController _controller2;
-  late Timer _timer;
-  double _offset1 = 0;
-  double _offset2 = 0;
-  final double _speed = 0.8;
+  late final AnimationController _controller;
+  bool _isHovered = false;
 
   @override
   void initState() {
     super.initState();
-    _controller1 = ScrollController();
-    _controller2 = ScrollController();
-    
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _offset1 = 5000; 
-      _controller1.jumpTo(_offset1);
-      _startScrolling();
-    });
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 26),
+    );
   }
 
-  void _startScrolling() {
-    _timer = Timer.periodic(const Duration(milliseconds: 20), (timer) {
-      if (_controller1.hasClients && _controller2.hasClients) {
-        _offset1 -= _speed;
-        _controller1.jumpTo(_offset1);
-        _offset2 += _speed;
-        _controller2.jumpTo(_offset2);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncMarquee();
+  }
 
-        if (_offset1 <= 100) _offset1 = 5000;
-        if (_offset2 >= _controller2.position.maxScrollExtent - 100) _offset2 = 0;
-      }
-    });
+  @override
+  void didUpdateWidget(covariant PartnersView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncMarquee();
+  }
+
+  void _syncMarquee() {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    if (reduceMotion || !widget.animate || _isHovered) {
+      if (_controller.isAnimating) _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
   void dispose() {
-    _timer.cancel();
-    _controller1.dispose();
-    _controller2.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    
+    final size = MediaQuery.sizeOf(context);
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+
     return SectionAnimation(
       animate: widget.animate,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 40),
-        margin: EdgeInsets.only(bottom: size.height * 0.08), // Responsive space before Contact
-        child: Column(
-          children: [
-            // Row 1: Left to Right
-            SizedBox(
-              height: 60,
-              child: ListView.builder(
-                controller: _controller1,
-                scrollDirection: Axis.horizontal,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
-                  final partner = viewModel.partners[index % viewModel.partners.length];
-                  return _buildPartnerItem(partner);
+        margin: EdgeInsets.only(bottom: size.height * 0.08),
+        child: reduceMotion
+            ? Wrap(
+                spacing: 24,
+                runSpacing: 20,
+                alignment: WrapAlignment.center,
+                children: viewModel.partners
+                    .map((p) => _buildPartnerItem(context, p))
+                    .toList(),
+              )
+            : MouseRegion(
+                onEnter: (_) {
+                  _isHovered = true;
+                  _syncMarquee();
                 },
-              ),
-            ),
-            SizedBox(height: size.height * 0.03),
-            // Row 2: Right to Left
-            SizedBox(
-              height: 60,
-              child: ListView.builder(
-                controller: _controller2,
-                scrollDirection: Axis.horizontal,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
-                  final partner = viewModel.partners[index % viewModel.partners.length];
-                  return _buildPartnerItem(partner);
+                onExit: (_) {
+                  _isHovered = false;
+                  _syncMarquee();
                 },
+                child: RepaintBoundary(
+                  child: Column(
+                    children: [
+                      _buildMarqueeRow(context, reverse: false),
+                      SizedBox(height: size.height * 0.03),
+                      _buildMarqueeRow(context, reverse: true),
+                    ],
+                  ),
+                ),
               ),
+      ),
+    );
+  }
+
+  Widget _buildMarqueeRow(BuildContext context, {required bool reverse}) {
+    final partners = viewModel.partners;
+    final double cycleWidth = partners.length * _itemWidth;
+    final rowItems = [
+      for (int copy = 0; copy < 3; copy++)
+        for (final partner in partners)
+          SizedBox(
+            width: _itemWidth,
+            child: Center(child: _buildPartnerItem(context, partner)),
+          ),
+    ];
+
+    return ClipRect(
+      child: SizedBox(
+        height: 56,
+        width: double.infinity,
+        child: OverflowBox(
+          minWidth: 0,
+          maxWidth: double.infinity,
+          alignment: Alignment.centerLeft,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final double dx = reverse
+                  ? (_controller.value - 1.0) * cycleWidth
+                  : -_controller.value * cycleWidth;
+              return Transform.translate(
+                offset: Offset(dx, 0),
+                child: child,
+              );
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: rowItems,
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildPartnerItem(PartnerModel partner) {
+  Widget _buildPartnerItem(BuildContext context, PartnerModel partner) {
+    final duration = AppMotion.reduceMotion(context)
+        ? Duration.zero
+        : AppMotion.hoverDuration;
+
     return HoverItem(
       builder: (isHovered) => AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        margin: const EdgeInsets.symmetric(horizontal: 40),
+        duration: duration,
+        curve: AppMotion.easeOut,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center, // Centers vertically
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Icon(
               partner.icon,
-              color: isHovered 
-                ? partner.color 
-                : partner.color.withValues(alpha: 0.4),
-              size: 22, // Slightly smaller icons for sharpness
+              color: isHovered
+                  ? partner.color
+                  : partner.color.withValues(alpha: 0.4),
+              size: 22,
             ),
             const SizedBox(width: 14),
             Text(
               partner.name,
               style: AppStyles.navItem.copyWith(
-                color: isHovered 
-                  ? Colors.white 
-                  : Colors.white.withValues(alpha: 0.4),
-                fontSize: 20, // Slightly larger text
+                color: isHovered
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.4),
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.2,
               ),

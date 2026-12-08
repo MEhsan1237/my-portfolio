@@ -1,20 +1,32 @@
-import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:practice_web/utils/constants.dart';
-import '../models/expertise_model.dart';
+class AboutHighlight {
+  final String label;
+  final String detail;
+
+  const AboutHighlight({required this.label, required this.detail});
+}
 
 class AboutViewModel {
   final String headerTag = "ABOUT ME";
-  final String headerTitle = "Inspired by Innovation";
-  final String mainTitle = "Building Modern Web & Mobile Experiences";
-  final String description = "I specialize in building high-end mobile and web applications using Flutter and the MERN stack. My approach combines technical excellence with a deep understanding of user psychology to create digital products that aren't just functional, but delightful to use.";
+  final String headerTitle = "Engineering With Precision";
+  final String mainTitle = "Building Fast, Scalable Mobile & Web Products";
+  final String description =
+      "With 5+ years of hands-on experience, I architect production-ready applications using Flutter and the MERN stack—combining clean architecture, real-time backends, and thoughtful UI/UX to deliver reliable digital experiences.";
+
+  final List<AboutHighlight> highlights = const [
+    AboutHighlight(
+      label: "Cross-Platform Mobile & Web",
+      detail: "Flutter, Dart, React.js & Next.js",
+    ),
+    AboutHighlight(
+      label: "Backend, APIs & Real-Time",
+      detail: "Node.js, Express, REST APIs & Socket.io",
+    ),
+    AboutHighlight(
+      label: "Databases & Delivery",
+      detail: "Firebase, Supabase, MongoDB, SQL & CI/CD",
+    ),
+  ];
+
   final String aboutImage = "assets/images/profile.mine2.png";
   final String experienceYears = "5+";
-
-  final List<ExpertiseModel> expertise = [
-    ExpertiseModel(title: "High Performance", icon: FontAwesomeIcons.bolt, color: AppColors.primary),
-    ExpertiseModel(title: "Responsive Design", icon: FontAwesomeIcons.expand, color: AppColors.accent),
-    ExpertiseModel(title: "Clean Architecture", icon: FontAwesomeIcons.code, color: AppColors.secondary),
-    ExpertiseModel(title: "Modern Technology", icon: FontAwesomeIcons.microchip, color: Colors.orangeAccent),
-  ];
 }

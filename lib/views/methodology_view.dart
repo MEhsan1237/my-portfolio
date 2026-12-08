@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
+import 'package:practice_web/utils/constants.dart';
 import '../models/skill_model.dart';
 import 'package:practice_web/view_models/skills_view_model.dart';
 
@@ -11,9 +10,9 @@ class MethodologyView extends StatelessWidget {
   final Key? toolsKey;
   final bool animateTools;
   final SkillsViewModel viewModel = SkillsViewModel();
-  
+
   MethodologyView({
-    super.key, 
+    super.key,
     this.animateCore = false,
     this.toolsKey,
     this.animateTools = false,
@@ -21,7 +20,7 @@ class MethodologyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
     final bool isMobile = size.width < 900;
 
     return Container(
@@ -38,37 +37,81 @@ class MethodologyView extends StatelessWidget {
             child: _buildHeader(size),
           ),
           SizedBox(height: size.height * 0.06),
-          isMobile 
-            ? Column(
-                children: [
-                  _buildSkillsList("Development", viewModel.devSkills.map((s) => _AnimatedSkillItem(data: s, animate: animateCore)).toList(), size, animateCore, 200),
-                  SizedBox(height: size.height * 0.04),
-                  Container(
-                    key: toolsKey,
-                    child: _buildSkillsList("Tools & DB", viewModel.toolSkills.map((s) => _AnimatedSkillItem(data: s, animate: animateTools)).toList(), size, animateTools, 200),
-                  ),
-                ],
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _buildSkillsList("Core Development", viewModel.devSkills.map((s) => _AnimatedSkillItem(data: s, animate: animateCore)).toList(), size, animateCore, 200),
-                  ),
-                  SizedBox(width: size.width * 0.06),
-                  Expanded(
-                    child: Container(
-                      key: toolsKey,
-                      child: _buildSkillsList("Tools & Infrastructure", viewModel.toolSkills.map((s) => _AnimatedSkillItem(data: s, animate: animateTools)).toList(), size, animateTools, 400),
+          isMobile
+              ? Column(
+                  children: [
+                    _buildSkillsList(
+                      "Development",
+                      viewModel.devSkills
+                          .map((s) => _AnimatedSkillItem(
+                                data: s,
+                                animate: animateCore,
+                              ))
+                          .toList(),
+                      size,
+                      animateCore,
+                      80,
                     ),
-                  ),
-                ],
-              ),
+                    SizedBox(height: size.height * 0.04),
+                    Container(
+                      key: toolsKey,
+                      child: _buildSkillsList(
+                        "Tools & DB",
+                        viewModel.toolSkills
+                            .map((s) => _AnimatedSkillItem(
+                                  data: s,
+                                  animate: animateTools,
+                                ))
+                            .toList(),
+                        size,
+                        animateTools,
+                        80,
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _buildSkillsList(
+                        "Core Development",
+                        viewModel.devSkills
+                            .map((s) => _AnimatedSkillItem(
+                                  data: s,
+                                  animate: animateCore,
+                                ))
+                            .toList(),
+                        size,
+                        animateCore,
+                        80,
+                      ),
+                    ),
+                    SizedBox(width: size.width * 0.06),
+                    Expanded(
+                      child: Container(
+                        key: toolsKey,
+                        child: _buildSkillsList(
+                          "Tools & Infrastructure",
+                          viewModel.toolSkills
+                              .map((s) => _AnimatedSkillItem(
+                                    data: s,
+                                    animate: animateTools,
+                                  ))
+                              .toList(),
+                          size,
+                          animateTools,
+                          160,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
           SizedBox(height: size.height * 0.08),
           SectionAnimation(
             animate: animateTools,
-            delay: 600.ms,
-            child: _buildTechIcons(viewModel.technicalStack, animateTools),
+            delay: const Duration(milliseconds: 200),
+            child: _buildTechIcons(context, viewModel.technicalStack),
           ),
         ],
       ),
@@ -101,10 +144,16 @@ class MethodologyView extends StatelessWidget {
     );
   }
 
-  Widget _buildSkillsList(String category, List<Widget> skills, Size size, bool animate, int delayMs) {
+  Widget _buildSkillsList(
+    String category,
+    List<Widget> skills,
+    Size size,
+    bool animate,
+    int delayMs,
+  ) {
     return SectionAnimation(
       animate: animate,
-      delay: delayMs.ms,
+      delay: Duration(milliseconds: delayMs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -121,46 +170,52 @@ class MethodologyView extends StatelessWidget {
     );
   }
 
-  Widget _buildTechIcons(List<SkillModel> technicalStack, bool animate) {
+  Widget _buildTechIcons(
+    BuildContext context,
+    List<SkillModel> technicalStack,
+  ) {
     return Wrap(
       spacing: 25,
       runSpacing: 25,
       alignment: WrapAlignment.center,
       children: List.generate(6, (index) {
         final skill = technicalStack[index];
-        return _techIcon(skill.icon, skill.color, index, animate);
+        return _techIcon(context, skill.icon, skill.color);
       }),
     );
   }
 
-  Widget _techIcon(IconData icon, Color color, int index, bool animate) {
+  Widget _techIcon(BuildContext context, IconData icon, Color color) {
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.hoverDuration;
+
     return HoverItem(
-      builder: (isHovered) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isHovered ? color.withValues(alpha: 0.5) : color.withValues(alpha: 0.1),
-            width: 2,
+      builder: (isHovered) => AnimatedScale(
+        scale: (isHovered && !reduceMotion) ? 1.08 : 1.0,
+        duration: duration,
+        curve: AppMotion.easeOut,
+        child: AnimatedContainer(
+          duration: duration,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isHovered
+                  ? color.withValues(alpha: 0.55)
+                  : color.withValues(alpha: 0.14),
+              width: 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: isHovered ? 0.22 : 0.06),
+                blurRadius: isHovered ? 18 : 10,
+              ),
+            ],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: isHovered ? 0.2 : 0.05),
-              blurRadius: isHovered ? 20 : 10,
-            )
-          ],
+          child: Icon(icon, color: isHovered ? Colors.white : color, size: 28),
         ),
-        child: Icon(icon, color: isHovered ? Colors.white : color, size: 28),
-      )
-      .animate(target: isHovered ? 1 : 0)
-      .scale(end: const Offset(1.15, 1.15))
-      .animate(onPlay: (c) => c.repeat(reverse: true))
-      .moveY(
-        begin: -5, 
-        end: 5, 
-        duration: (1.5 + (index * 0.2)).seconds, 
-        curve: Curves.easeInOut,
       ),
     );
   }
@@ -174,120 +229,136 @@ class _AnimatedSkillItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.hoverDuration;
+
     return HoverItem(
       builder: (isHovered) => AnimatedContainer(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOutQuint,
+        duration: duration,
+        curve: AppMotion.easeOut,
         margin: const EdgeInsets.only(bottom: 20),
         padding: const EdgeInsets.all(20),
+        transform: (isHovered && !reduceMotion)
+            ? Matrix4.translationValues(0.0, -3.0, 0.0)
+            : Matrix4.identity(),
         decoration: BoxDecoration(
-          color: isHovered ? data.color.withValues(alpha: 0.05) : const Color(0xFF0F172A),
+          color: isHovered
+              ? data.color.withValues(alpha: 0.06)
+              : const Color(0xFF0F172A),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isHovered ? data.color.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.03),
+            color: isHovered
+                ? data.color.withValues(alpha: 0.4)
+                : Colors.white.withValues(alpha: 0.05),
             width: 1.5,
           ),
-          boxShadow: isHovered ? [
-            BoxShadow(
-              color: data.color.withValues(alpha: 0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            )
-          ] : [],
+          boxShadow: isHovered
+              ? [
+                  BoxShadow(
+                    color: data.color.withValues(alpha: 0.12),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+              : const [],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: animate ? 1.0 : 0.0),
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 800),
+          curve: AppMotion.easeOut,
+          builder: (context, progress, _) {
+            final percent = (progress * data.level * 100).round();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: isHovered ? data.color.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(data.icon, color: isHovered ? data.color : Colors.white54, size: 20),
-                ),
-                SizedBox(width: size.width * 0.016),
-                Expanded(
-                  child: Text(
-                    data.title,
-                    style: GoogleFonts.inter(
-                      color: isHovered ? Colors.white : Colors.white70, 
-                      fontWeight: isHovered ? FontWeight.w700 : FontWeight.w500,
-                      fontSize: 15,
+                Row(
+                  children: [
+                    AnimatedContainer(
+                      duration: duration,
+                      curve: AppMotion.easeOut,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: isHovered
+                            ? data.color.withValues(alpha: 0.12)
+                            : Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        data.icon,
+                        color: isHovered ? data.color : Colors.white54,
+                        size: 20,
+                      ),
                     ),
-                  ),
-                ),
-                Animate(
-                  target: animate ? 1 : 0,
-                  effects: [
-                    CustomEffect(
-                      duration: 4000.ms,
-                      curve: Curves.easeOutQuart,
-                      builder: (context, value, child) => Text(
-                        "${(value * data.level * 100).toInt()}%",
+                    SizedBox(width: size.width * 0.016),
+                    Expanded(
+                      child: Text(
+                        data.title,
                         style: GoogleFonts.inter(
-                          color: isHovered ? Colors.white : data.color, 
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          color: isHovered ? Colors.white : Colors.white70,
+                          fontWeight:
+                              isHovered ? FontWeight.w700 : FontWeight.w500,
+                          fontSize: 15,
                         ),
+                      ),
+                    ),
+                    Text(
+                      "$percent%",
+                      style: GoogleFonts.inter(
+                        color: isHovered ? Colors.white : data.color,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
                   ],
                 ),
-              ],
-            ),
-            SizedBox(height: size.height * 0.016),
-            Stack(
-              children: [
-                Container(
-                  height: 8,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                Animate(
-                  target: animate ? 1 : 0,
-                  effects: [
-                    CustomEffect(
-                      duration: 4000.ms,
-                      curve: Curves.easeOutQuart,
-                      builder: (context, value, child) => FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: value * data.level,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          height: 8,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [data.color, data.color.withValues(alpha: 0.6)],
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                            ),
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: data.color.withValues(alpha: isHovered ? 0.5 : 0.2),
-                                blurRadius: isHovered ? 12 : 6,
-                                offset: const Offset(0, 2),
-                              )
+                SizedBox(height: size.height * 0.016),
+                Stack(
+                  children: [
+                    Container(
+                      height: 8,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: progress * data.level,
+                      child: Container(
+                        height: 8,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              data.color,
+                              data.color.withValues(alpha: 0.65),
                             ],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
                           ),
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: data.color.withValues(
+                                alpha: isHovered ? 0.4 : 0.18,
+                              ),
+                              blurRadius: isHovered ? 10 : 5,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ],
-                ).animate(onPlay: (c) => c.repeat()).shimmer(delay: 2.seconds, duration: 2.seconds, color: Colors.white24),
+                ),
               ],
-            ),
-          ],
+            );
+          },
         ),
-      ).animate(target: isHovered ? 1 : 0).scale(end: const Offset(1.02, 1.02), curve: Curves.easeOutCubic),
+      ),
     );
   }
 }

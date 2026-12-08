@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
@@ -103,7 +102,7 @@ class ExperienceView extends StatelessWidget {
     return CustomHoverCard(
       highlightColor: data.color,
       animate: animate,
-      delay: (200 + index * 100).ms,
+      delay: Duration(milliseconds: 80 + index * 60),
       width: isMobile ? double.infinity : 320,
       padding: const EdgeInsets.all(28),
       builder: (isHovered) => Column(

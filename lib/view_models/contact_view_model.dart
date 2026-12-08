@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../firebase_options.dart';
 import '../models/social_model.dart';
 
 
@@ -14,10 +16,25 @@ class ContactViewModel {
   final String phone = "+92 303 9095463";
   final String location = "Lahore, Punjab, Pakistan";
 
-  final List<SocialModel> socials = [
-    SocialModel(icon: FontAwesomeIcons.github, url: "https://github.com/MEhsan1237", color: const Color(0xFF181717)),
-    SocialModel(icon: FontAwesomeIcons.linkedinIn, url: "https://www.linkedin.com/in/muhammad-ehsan-41680731b", color: const Color(0xFF0077B5)),
-    SocialModel(icon: FontAwesomeIcons.tiktok, url: "https://www.tiktok.com/@mehsan1237", color: const Color(0xFFFE2C55)),
+  final List<SocialModel> socials = const [
+    SocialModel(
+      icon: FontAwesomeIcons.github,
+      url: "https://github.com/MEhsan1237",
+      color: Color(0xFF181717),
+      label: "GitHub",
+    ),
+    SocialModel(
+      icon: FontAwesomeIcons.linkedinIn,
+      url: "https://www.linkedin.com/in/muhammad-ehsan-41680731b",
+      color: Color(0xFF0077B5),
+      label: "LinkedIn",
+    ),
+    SocialModel(
+      icon: FontAwesomeIcons.tiktok,
+      url: "https://www.tiktok.com/@mehsan1237",
+      color: Color(0xFFFE2C55),
+      label: "TikTok",
+    ),
   ];
 
   final String footerDescription = "A passionate developer focused on building high-end, production-ready applications with Flutter and the MERN stack. Turning complex problems into elegant digital solutions.";
@@ -60,6 +77,11 @@ class ContactViewModel {
     required String message,
   }) async {
     try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
       await FirebaseFirestore.instance.collection('messages').add({
         'name': name.trim(),
         'email': email.trim(),

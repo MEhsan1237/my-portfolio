@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
@@ -144,7 +143,7 @@ class QualificationView extends StatelessWidget {
             padding: EdgeInsets.only(bottom: size.height * 0.03),
             child: CustomHoverCard(
               animate: animate,
-              delay: (index * 150).ms,
+              delay: Duration(milliseconds: index * 80),
               highlightColor: data.color,
               padding: EdgeInsets.all(isMobile ? 20 : 32),
               child: Column(

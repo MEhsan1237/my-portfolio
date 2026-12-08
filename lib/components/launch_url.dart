@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:practice_web/components/custom_animations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class RowLaunchScreen extends StatefulWidget {
@@ -21,44 +22,54 @@ class _RowLaunchScreenState extends State<RowLaunchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        InkWell(
-          onTap: _launchUrl,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.deepPurpleAccent, Colors.deepPurple.shade700],
-              ),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.deepPurpleAccent.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                )
-              ],
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.hoverDuration;
+
+    return HoverItem(
+      builder: (isHovered) => InkWell(
+        onTap: _launchUrl,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: duration,
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 25),
+          transform: (isHovered && !reduceMotion)
+              ? Matrix4.translationValues(0.0, -2.0, 0.0)
+              : Matrix4.identity(),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: isHovered
+                  ? [Colors.deepPurpleAccent.shade100, Colors.deepPurpleAccent]
+                  : [Colors.deepPurpleAccent, Colors.deepPurple.shade700],
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  "View Project",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.deepPurpleAccent.withValues(
+                  alpha: isHovered ? 0.42 : 0.25,
                 ),
-                const SizedBox(width: 10),
-                Icon(widget.icon, color: Colors.white, size: 18),
-              ],
-            ),
+                blurRadius: isHovered ? 12 : 8,
+                offset: Offset(0, isHovered ? 6 : 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                "View Project",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Icon(widget.icon, color: Colors.white, size: 18),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

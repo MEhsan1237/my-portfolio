@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
-import 'package:url_launcher/url_launcher.dart';
- 
+import 'package:practice_web/utils/constants.dart';
+
 import '../view_models/contact_view_model.dart';
 
 class ContactMeView extends StatefulWidget {
@@ -41,7 +39,10 @@ class _ContactMeViewState extends State<ContactMeView> {
     if (validationError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(validationError, style: const TextStyle(color: Colors.white)),
+          content: Text(
+            validationError,
+            style: const TextStyle(color: Colors.white),
+          ),
           backgroundColor: Colors.red.shade300,
         ),
       );
@@ -64,14 +65,20 @@ class _ContactMeViewState extends State<ContactMeView> {
         _messageController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Message sent successfully!", style: TextStyle(color: AppColors.textPrimary)),
+            content: Text(
+              "Message sent successfully!",
+              style: TextStyle(color: AppColors.textPrimary),
+            ),
             backgroundColor: AppColors.primary,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text("Failed to send message. Please try again.", style: TextStyle(color: Colors.white)),
+            content: const Text(
+              "Failed to send message. Please try again.",
+              style: TextStyle(color: Colors.white),
+            ),
             backgroundColor: Colors.red.shade200,
           ),
         );
@@ -81,7 +88,7 @@ class _ContactMeViewState extends State<ContactMeView> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
     final bool isMobile = size.width < 900;
 
     return Container(
@@ -93,7 +100,10 @@ class _ContactMeViewState extends State<ContactMeView> {
       ),
       child: Column(
         children: [
-          _buildHeader(size),
+          SectionAnimation(
+            animate: widget.animate,
+            child: _buildHeader(size),
+          ),
           SizedBox(height: size.height * 0.06),
           isMobile
               ? Column(
@@ -141,68 +151,90 @@ class _ContactMeViewState extends State<ContactMeView> {
           ),
         ),
       ],
-    ).animate(target: widget.animate ? 1 : 0).fadeIn(duration: 1000.ms).slideY(begin: 0.2, duration: 1000.ms);
+    );
   }
 
   Widget _buildContactInfo(Size size) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Contact Information",
-          style: AppStyles.subHeading,
-        ),
-        SizedBox(height: size.height * 0.02),
-        Text(
-          viewModel.contactDescription,
-          style: AppStyles.body,
-        ),
-        SizedBox(height: size.height * 0.04),
-        _contactItem(
-          Icons.email_outlined, 
-          "Email", 
-          viewModel.email, 
-          size,
-          trailing: IconButton(
-            onPressed: viewModel.sendEmail,
-            icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
-            tooltip: "Send email",
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.secondary.withValues(alpha: 0.2),
-              padding: const EdgeInsets.all(10),
+    return SectionAnimation(
+      animate: widget.animate,
+      delay: const Duration(milliseconds: 80),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("Contact Information", style: AppStyles.subHeading),
+          SizedBox(height: size.height * 0.02),
+          Text(viewModel.contactDescription, style: AppStyles.body),
+          SizedBox(height: size.height * 0.04),
+          _contactItem(
+            Icons.email_outlined,
+            "Email",
+            viewModel.email,
+            size,
+            trailing: IconButton(
+              onPressed: viewModel.sendEmail,
+              icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+              tooltip: "Send email",
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.secondary.withValues(alpha: 0.2),
+                hoverColor: AppColors.secondary.withValues(alpha: 0.35),
+                padding: const EdgeInsets.all(10),
+              ),
             ),
-          ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
-        ),
-        SizedBox(height: size.height * 0.02),
-        _contactItem(
-          Icons.phone_outlined, 
-          "Phone", 
-          viewModel.phone, 
-          size,
-          trailing: IconButton(
-            onPressed: viewModel.makePhoneCall,
-            icon: const Icon(Icons.call_rounded, color: Colors.white, size: 18),
-            tooltip: "Call now",
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-              padding: const EdgeInsets.all(10),
+          ),
+          SizedBox(height: size.height * 0.02),
+          _contactItem(
+            Icons.phone_outlined,
+            "Phone",
+            viewModel.phone,
+            size,
+            trailing: IconButton(
+              onPressed: viewModel.makePhoneCall,
+              icon: const Icon(Icons.call_rounded, color: Colors.white, size: 18),
+              tooltip: "Call now",
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                hoverColor: AppColors.primary.withValues(alpha: 0.35),
+                padding: const EdgeInsets.all(10),
+              ),
             ),
-          ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
-        ),
-        SizedBox(height: size.height * 0.02),
-        _contactItem(Icons.location_on_outlined, "Location", viewModel.location, size),
-        SizedBox(height: size.height * 0.04),
-        Row(
-          children: viewModel.socials.map((social) => Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: _socialButton(social.icon, social.url, social.color),
-          )).toList(),
-        ),
-      ],
-    ).animate(target: widget.animate ? 1 : 0).fadeIn(delay: 200.ms, duration: 1000.ms).slideX(begin: -0.1, duration: 1000.ms);
+          ),
+          SizedBox(height: size.height * 0.02),
+          _contactItem(
+            Icons.location_on_outlined,
+            "Location",
+            viewModel.location,
+            size,
+          ),
+          SizedBox(height: size.height * 0.04),
+          Row(
+            children: viewModel.socials
+                .map(
+                  (social) => Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: SocialIconButton(
+                      icon: social.icon,
+                      url: social.url,
+                      brandColor: social.color,
+                      tooltip: social.label,
+                      size: 44,
+                      iconSize: 20,
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+      ),
+    );
   }
 
-  Widget _contactItem(IconData icon, String label, String value, Size size, {Widget? trailing}) {
+  Widget _contactItem(
+    IconData icon,
+    String label,
+    String value,
+    Size size, {
+    Widget? trailing,
+  }) {
     return Row(
       children: [
         Container(
@@ -234,67 +266,43 @@ class _ContactMeViewState extends State<ContactMeView> {
     );
   }
 
-  Widget _socialButton(IconData icon, String url, Color brandColor) {
-    return HoverItem(
-      builder: (isHovered) => GestureDetector(
-        onTap: () async {
-          final uri = Uri.parse(url);
-          if (await canLaunchUrl(uri)) {
-            await launchUrl(uri);
-          }
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: isHovered ? brandColor : AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isHovered ? brandColor : Colors.white.withValues(alpha: 0.05),
-            ),
-            boxShadow: isHovered ? [
-              BoxShadow(
-                color: brandColor.withValues(alpha: 0.3),
-                blurRadius: 15,
-                spreadRadius: 2,
-              )
-            ] : [],
-          ),
-          child: Icon(
-            icon, 
-            color: Colors.white, 
-            size: 20,
-          ),
+  Widget _buildContactForm(Size size) {
+    return SectionAnimation(
+      animate: widget.animate,
+      delay: const Duration(milliseconds: 140),
+      child: Container(
+        padding: const EdgeInsets.all(40),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
         ),
-      ).animate(target: isHovered ? 1 : 0)
-       .scale(end: const Offset(1.15, 1.15))
-       .moveY(end: -5, duration: 300.ms),
+        child: Column(
+          children: [
+            _textField("Name", size, controller: _nameController),
+            SizedBox(height: size.height * 0.02),
+            _textField("Email", size, controller: _emailController),
+            SizedBox(height: size.height * 0.02),
+            _textField(
+              "Message",
+              size,
+              maxLines: 5,
+              controller: _messageController,
+            ),
+            SizedBox(height: size.height * 0.03),
+            _submitButton(),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildContactForm(Size size) {
-    return Container(
-      padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-      ),
-      child: Column(
-        children: [
-          _textField("Name", size, controller: _nameController),
-          SizedBox(height: size.height * 0.02),
-          _textField("Email", size, controller: _emailController),
-          SizedBox(height: size.height * 0.02),
-          _textField("Message", size, maxLines: 5, controller: _messageController),
-          SizedBox(height: size.height * 0.03),
-          _submitButton(),
-        ],
-      ),
-    ).animate(target: widget.animate ? 1 : 0).fadeIn(delay: 400.ms, duration: 1000.ms).slideX(begin: 0.1, duration: 1000.ms);
-  }
-
-  Widget _textField(String label, Size size, {int maxLines = 1, required TextEditingController controller}) {
+  Widget _textField(
+    String label,
+    Size size, {
+    int maxLines = 1,
+    required TextEditingController controller,
+  }) {
     return TextField(
       controller: controller,
       maxLines: maxLines,
@@ -303,7 +311,8 @@ class _ContactMeViewState extends State<ContactMeView> {
         labelText: label,
         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
         alignLabelWithHint: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         filled: true,
         fillColor: AppColors.background.withValues(alpha: 0.5),
         border: OutlineInputBorder(
@@ -323,49 +332,61 @@ class _ContactMeViewState extends State<ContactMeView> {
   }
 
   Widget _submitButton() {
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.hoverDuration;
+
     return HoverItem(
       builder: (isHovered) => GestureDetector(
         onTap: _isSending ? null : _submitForm,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
+          duration: duration,
+          curve: AppMotion.easeOut,
           width: double.infinity,
           height: 48,
+          transform: (isHovered && !reduceMotion && !_isSending)
+              ? Matrix4.translationValues(0.0, -2.0, 0.0)
+              : Matrix4.identity(),
           decoration: BoxDecoration(
             gradient: isHovered
-              ? AppColors.primaryGradient
-              : LinearGradient(
-                  colors: [
-                    AppColors.primary.withValues(alpha: 0.3),
-                    AppColors.secondary.withValues(alpha: 0.3),
-                  ],
-                ),
+                ? AppColors.primaryGradient
+                : LinearGradient(
+                    colors: [
+                      AppColors.primary.withValues(alpha: 0.3),
+                      AppColors.secondary.withValues(alpha: 0.3),
+                    ],
+                  ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: isHovered ? 0.4 : 0.1),
-                blurRadius: isHovered ? 20 : 10,
-                offset: isHovered ? const Offset(0, 8) : const Offset(0, 4),
-              )
+                color: AppColors.primary.withValues(alpha: isHovered ? 0.35 : 0.1),
+                blurRadius: isHovered ? 16 : 8,
+                offset: isHovered ? const Offset(0, 6) : const Offset(0, 3),
+              ),
             ],
           ),
           child: Center(
             child: _isSending
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5)
-                )
-              : Text(
-                  "Send Message",
-                  style: AppStyles.navItem.copyWith(
-                    color: isHovered ? Colors.white : Colors.white.withValues(alpha: 0.7),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.5,
+                    ),
+                  )
+                : Text(
+                    "Send Message",
+                    style: AppStyles.navItem.copyWith(
+                      color: isHovered
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.7),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
-                ),
           ),
         ),
-      ).animate(target: isHovered ? 1 : 0).scale(end: const Offset(1.02, 1.02)),
+      ),
     );
   }
 
@@ -374,26 +395,28 @@ class _ContactMeViewState extends State<ContactMeView> {
       width: double.infinity,
       padding: EdgeInsets.symmetric(vertical: size.height * 0.08),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.05))),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+        ),
       ),
       child: Column(
         children: [
-          isMobile 
-            ? Column(
-                children: [
-                  _footerBrandSection(size),
-                  SizedBox(height: size.height * 0.05),
-                  _footerLinksGrid(isMobile, size),
-                ],
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 2, child: _footerBrandSection(size)),
-                  const SizedBox(width: 80),
-                  Expanded(flex: 3, child: _footerLinksGrid(isMobile, size)),
-                ],
-              ),
+          isMobile
+              ? Column(
+                  children: [
+                    _footerBrandSection(size),
+                    SizedBox(height: size.height * 0.05),
+                    _footerLinksGrid(isMobile, size),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 2, child: _footerBrandSection(size)),
+                    const SizedBox(width: 80),
+                    Expanded(flex: 3, child: _footerLinksGrid(isMobile, size)),
+                  ],
+                ),
           SizedBox(height: size.height * 0.08),
           _footerBottomBar(size),
         ],
@@ -414,7 +437,14 @@ class _ContactMeViewState extends State<ContactMeView> {
                 gradient: AppColors.primaryGradient,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text("E", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 18)),
+              child: const Text(
+                "E",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontSize: 18,
+                ),
+              ),
             ),
             const SizedBox(width: 15),
             Text(
@@ -454,12 +484,13 @@ class _ContactMeViewState extends State<ContactMeView> {
           _footerLink("Firebase & SQL", 5),
           _footerLink("UI/UX Design", 4),
         ], size),
-        if (!isMobile) _footerLinkColumn("LATEST PROJECTS", [
-          _footerLink("News Insight Pro", 3),
-          _footerLink("LifeLine Blood", 3),
-          _footerLink("UrbanStore", 3),
-          _footerLink("SwiftTask", 3),
-        ], size),
+        if (!isMobile)
+          _footerLinkColumn("LATEST PROJECTS", [
+            _footerLink("News Insight Pro", 3),
+            _footerLink("LifeLine Blood", 3),
+            _footerLink("UrbanStore", 3),
+            _footerLink("SwiftTask", 3),
+          ], size),
       ],
     );
   }
@@ -468,10 +499,7 @@ class _ContactMeViewState extends State<ContactMeView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: AppStyles.footerTitle,
-        ),
+        Text(title, style: AppStyles.footerTitle),
         SizedBox(height: size.height * 0.024),
         ...children,
       ],
@@ -487,7 +515,9 @@ class _ContactMeViewState extends State<ContactMeView> {
           child: Text(
             label,
             style: AppStyles.navItem.copyWith(
-              color: isHovered ? AppColors.accent : Colors.white.withValues(alpha: 0.5),
+              color: isHovered
+                  ? AppColors.accent
+                  : Colors.white.withValues(alpha: 0.5),
               fontSize: 14,
               fontWeight: isHovered ? FontWeight.bold : FontWeight.normal,
             ),
@@ -499,27 +529,43 @@ class _ContactMeViewState extends State<ContactMeView> {
 
   Widget _footerBottomBar(Size size) {
     return Container(
+      width: double.infinity,
       padding: EdgeInsets.only(top: size.height * 0.04),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.05))),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+        ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 8,
         children: [
           Text(
             "© 2026 Ehsan Portfolio. All rights reserved.",
-            style: AppStyles.body.copyWith(color: Colors.white.withValues(alpha: 0.3), fontSize: 13),
+            style: AppStyles.body.copyWith(
+              color: Colors.white.withValues(alpha: 0.3),
+              fontSize: 13,
+            ),
           ),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 "Designed with ",
-                style: AppStyles.body.copyWith(color: Colors.white.withValues(alpha: 0.3), fontSize: 13),
+                style: AppStyles.body.copyWith(
+                  color: Colors.white.withValues(alpha: 0.3),
+                  fontSize: 13,
+                ),
               ),
               const Icon(Icons.favorite, color: Colors.red, size: 14),
               Text(
                 " by Ehsan",
-                style: AppStyles.body.copyWith(color: Colors.white.withValues(alpha: 0.3), fontSize: 13),
+                style: AppStyles.body.copyWith(
+                  color: Colors.white.withValues(alpha: 0.3),
+                  fontSize: 13,
+                ),
               ),
             ],
           ),

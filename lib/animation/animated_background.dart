@@ -2,280 +2,155 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:practice_web/utils/constants.dart';
 
-class AnimatedBackground extends StatefulWidget {
+/// Lightweight, GPU-cached deep-space ambient backdrop.
+/// Uses deterministic stars and subtle nebula glows with zero continuous repaint loops.
+class AnimatedBackground extends StatelessWidget {
   const AnimatedBackground({super.key});
 
-  @override
-  State<AnimatedBackground> createState() => _AnimatedBackgroundState();
-}
+  static final List<_Star> _stars = _generateStars();
+  static final List<_Nebula> _nebulae = _generateNebulae();
 
-class _AnimatedBackgroundState extends State<AnimatedBackground>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  
-  // Layered particles for parallax depth
-  late List<Particle> _backgroundLayer;
-  late List<Particle> _midgroundLayer;
-  late List<Particle> _foregroundLayer;
-  late List<Nebula> _nebulae;
-  late List<RainbowWave> _waves;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 30),
-    )..repeat();
-
-    _initializeParticles();
+  static List<_Star> _generateStars() {
+    final rng = Random(42);
+    return List.generate(48, (i) {
+      final depth = i < 24 ? 0.35 : (i < 38 ? 0.65 : 1.0);
+      return _Star(
+        x: rng.nextDouble(),
+        y: rng.nextDouble(),
+        size: (rng.nextDouble() * 1.4 + 0.6) * depth,
+        opacity: 0.18 + rng.nextDouble() * 0.45 * depth,
+        hasAccentTint: depth > 0.8 && rng.nextBool(),
+        connectable: depth >= 0.65 && i % 2 == 0,
+      );
+    });
   }
 
-  void _initializeParticles() {
-    _backgroundLayer = List.generate(40, (_) => Particle(depth: 0.3));
-    _midgroundLayer = List.generate(25, (_) => Particle(depth: 0.6));
-    _foregroundLayer = List.generate(15, (_) => Particle(depth: 1.0));
-    _nebulae = List.generate(4, (_) => Nebula());
-    _waves = List.generate(3, (index) => RainbowWave(index: index));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  static List<_Nebula> _generateNebulae() {
+    return const [
+      _Nebula(x: 0.18, y: 0.22, radius: 420, color: AppColors.primary, alpha: 0.09),
+      _Nebula(x: 0.82, y: 0.35, radius: 460, color: AppColors.secondary, alpha: 0.08),
+      _Nebula(x: 0.50, y: 0.78, radius: 440, color: AppColors.accent, alpha: 0.06),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return CustomPaint(
-          painter: DeepSpacePainter(
-            background: _backgroundLayer,
-            midground: _midgroundLayer,
-            foreground: _foregroundLayer,
-            nebulae: _nebulae,
-            waves: _waves,
-            time: _controller.value,
-          ),
-          child: Container(),
-        );
-      },
+    return RepaintBoundary(
+      child: CustomPaint(
+        isComplex: true,
+        willChange: false,
+        painter: _DeepSpacePainter(
+          stars: _stars,
+          nebulae: _nebulae,
+        ),
+        child: const SizedBox.expand(),
+      ),
     );
   }
 }
 
-class Particle {
-  double x = Random().nextDouble();
-  double y = Random().nextDouble();
-  final double depth;
-  late double size;
-  late double speedX;
-  late double speedY;
-  double opacity = Random().nextDouble();
-  bool growing = Random().nextBool();
-  final double pulseSpeed = Random().nextDouble() * 0.015 + 0.005;
+class _Star {
+  final double x;
+  final double y;
+  final double size;
+  final double opacity;
+  final bool hasAccentTint;
+  final bool connectable;
 
-  Particle({required this.depth}) {
-    size = (Random().nextDouble() * 2.0 + 0.5) * depth;
-    speedX = (Random().nextDouble() - 0.5) * 0.0006 * depth;
-    speedY = (Random().nextDouble() - 0.5) * 0.0006 * depth;
-  }
-
-  void update() {
-    x += speedX;
-    y += speedY;
-
-    if (x < -0.1) x = 1.1;
-    if (x > 1.1) x = -0.1;
-    if (y < -0.1) y = 1.1;
-    if (y > 1.1) y = -0.1;
-
-    // Natural Twinkle
-    if (growing) {
-      opacity += pulseSpeed;
-      if (opacity >= 0.8) growing = false;
-    } else {
-      opacity -= pulseSpeed;
-      if (opacity <= 0.1) growing = true;
-    }
-  }
+  const _Star({
+    required this.x,
+    required this.y,
+    required this.size,
+    required this.opacity,
+    required this.hasAccentTint,
+    required this.connectable,
+  });
 }
 
-class Nebula {
-  double x = Random().nextDouble();
-  double y = Random().nextDouble();
-  double speedX = (Random().nextDouble() - 0.5) * 0.0002;
-  double speedY = (Random().nextDouble() - 0.5) * 0.0002;
-  double radius = 300 + Random().nextDouble() * 400;
-  Color color = [AppColors.primary, AppColors.secondary, AppColors.accent][Random().nextInt(3)];
+class _Nebula {
+  final double x;
+  final double y;
+  final double radius;
+  final Color color;
+  final double alpha;
 
-  void update() {
-    x += speedX;
-    y += speedY;
-    if (x < -0.5) x = 1.5;
-    if (x > 1.5) x = -0.5;
-    if (y < -0.5) y = 1.5;
-    if (y > 1.5) y = -0.5;
-  }
+  const _Nebula({
+    required this.x,
+    required this.y,
+    required this.radius,
+    required this.color,
+    required this.alpha,
+  });
 }
 
-class RainbowWave {
-  final int index;
-  double phase = Random().nextDouble() * pi * 2;
-  final double speed = 0.002 + Random().nextDouble() * 0.003;
-  final double amplitude = 50 + Random().nextDouble() * 100;
-  final double frequency = 0.001 + Random().nextDouble() * 0.002;
+class _DeepSpacePainter extends CustomPainter {
+  final List<_Star> stars;
+  final List<_Nebula> nebulae;
 
-  RainbowWave({required this.index});
-
-  void update() {
-    phase += speed;
-  }
-}
-
-class DeepSpacePainter extends CustomPainter {
-  final List<Particle> background;
-  final List<Particle> midground;
-  final List<Particle> foreground;
-  final List<Nebula> nebulae;
-  final List<RainbowWave> waves;
-  final double time;
-
-  DeepSpacePainter({
-    required this.background,
-    required this.midground,
-    required this.foreground,
+  const _DeepSpacePainter({
+    required this.stars,
     required this.nebulae,
-    required this.waves,
-    required this.time,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 0. Render Rainbow Waves (Aurora effect)
-    for (var wave in waves) {
-      wave.update();
-      _drawRainbowWave(canvas, size, wave);
-    }
-
-    // 1. Render Nebulae with Screen Blending for organic light mixing
-    for (var nebula in nebulae) {
-      nebula.update();
+    // 1. Subtle radial nebula glows
+    final nebulaPaint = Paint()..blendMode = BlendMode.screen;
+    for (final nebula in nebulae) {
       final center = Offset(nebula.x * size.width, nebula.y * size.height);
-      
-      final nebulaPaint = Paint()
-        ..shader = RadialGradient(
-          colors: [
-            nebula.color.withValues(alpha: 0.12),
-            nebula.color.withValues(alpha: 0.04),
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.5, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: nebula.radius))
-        ..blendMode = BlendMode.screen;
-
+      nebulaPaint.shader = RadialGradient(
+        colors: [
+          nebula.color.withValues(alpha: nebula.alpha),
+          nebula.color.withValues(alpha: nebula.alpha * 0.35),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.5, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: nebula.radius));
       canvas.drawCircle(center, nebula.radius, nebulaPaint);
     }
 
-    // 2. Render Particles & Connections by Layer (Parallax)
-    _drawLayer(canvas, size, background, 120, 0.08); // Far layer
-    _drawLayer(canvas, size, midground, 160, 0.15);  // Mid layer
-    _drawLayer(canvas, size, foreground, 200, 0.25); // Near layer
-  }
-
-  void _drawRainbowWave(Canvas canvas, Size size, RainbowWave wave) {
-    final paint = Paint()
+    // 2. Faint constellation lines between select nearby stars
+    final linePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..blendMode = BlendMode.screen;
+      ..strokeWidth = 0.8;
+    const double maxDist = 170.0;
 
-    final path = Path();
-    final yOffset = size.height * (0.3 + wave.index * 0.2);
+    for (int i = 0; i < stars.length; i++) {
+      final s1 = stars[i];
+      if (!s1.connectable) continue;
+      final x1 = s1.x * size.width;
+      final y1 = s1.y * size.height;
 
-    for (double x = 0; x <= size.width; x += 10) {
-      final y = yOffset + sin(x * wave.frequency + wave.phase) * wave.amplitude;
-      if (x == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
+      for (int j = i + 1; j < stars.length; j++) {
+        final s2 = stars[j];
+        if (!s2.connectable) continue;
+        final dx = x1 - s2.x * size.width;
+        final dy = y1 - s2.y * size.height;
+        final distSq = dx * dx + dy * dy;
 
-    final colors = [
-      Colors.red.withValues(alpha: 0.1),
-      Colors.orange.withValues(alpha: 0.1),
-      Colors.yellow.withValues(alpha: 0.1),
-      Colors.green.withValues(alpha: 0.1),
-      Colors.blue.withValues(alpha: 0.1),
-      Colors.indigo.withValues(alpha: 0.1),
-      Colors.purple.withValues(alpha: 0.1),
-    ];
-
-    // Draw multiple offset paths for a "rainbow band" effect
-    for (int i = 0; i < colors.length; i++) {
-      paint.color = colors[i];
-      final offsetPath = Path();
-      offsetPath.addPath(path, Offset(0, i * 8.0));
-      canvas.drawPath(offsetPath, paint);
-    }
-  }
-
-  void _drawLayer(Canvas canvas, Size size, List<Particle> particles, double maxDistance, double baseLineAlpha) {
-    final linePaint = Paint()..style = PaintingStyle.stroke;
-    
-    // Draw Connections first (below particles)
-    for (int i = 0; i < particles.length; i++) {
-      for (int j = i + 1; j < particles.length; j++) {
-        final p1 = particles[i];
-        final p2 = particles[j];
-        
-        final dx = (p1.x - p2.x) * size.width;
-        final dy = (p1.y - p2.y) * size.height;
-        final distance = sqrt(dx * dx + dy * dy);
-
-        if (distance < maxDistance) {
-          final opacity = (1.0 - distance / maxDistance) * baseLineAlpha;
-          final pos1 = Offset(p1.x * size.width, p1.y * size.height);
-          final pos2 = Offset(p2.x * size.width, p2.y * size.height);
-
-          linePaint
-            ..strokeWidth = (1.0 - distance / maxDistance) * 1.2
-            ..shader = LinearGradient(
-              colors: [
-                AppColors.primary.withValues(alpha: opacity),
-                AppColors.accent.withValues(alpha: opacity * 0.6),
-              ],
-            ).createShader(Rect.fromPoints(pos1, pos2));
-
-          canvas.drawLine(pos1, pos2, linePaint);
+        if (distSq < maxDist * maxDist) {
+          final dist = sqrt(distSq);
+          final alpha = (1.0 - dist / maxDist) * 0.12;
+          linePaint.color = AppColors.primary.withValues(alpha: alpha);
+          canvas.drawLine(
+            Offset(x1, y1),
+            Offset(s2.x * size.width, s2.y * size.height),
+            linePaint,
+          );
         }
       }
     }
 
-    // Draw Particles
-    for (var particle in particles) {
-      particle.update();
-      final center = Offset(particle.x * size.width, particle.y * size.height);
-      
-      // Core Star
-      final starPaint = Paint()
-        ..color = Colors.white.withValues(alpha: particle.opacity)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5);
-      
-      canvas.drawCircle(center, particle.size, starPaint);
-
-      // Outer Glow
-      if (particle.depth > 0.5) {
-        final glowPaint = Paint()
-          ..color = AppColors.accent.withValues(alpha: particle.opacity * 0.3)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-        canvas.drawCircle(center, particle.size * 2.5, glowPaint);
-      }
+    // 3. Crisp stars (no per-star blur filter allocations)
+    final starPaint = Paint();
+    for (final star in stars) {
+      final center = Offset(star.x * size.width, star.y * size.height);
+      starPaint.color = (star.hasAccentTint ? AppColors.accent : Colors.white)
+          .withValues(alpha: star.opacity);
+      canvas.drawCircle(center, star.size, starPaint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant DeepSpacePainter oldDelegate) => true;
+  bool shouldRepaint(covariant _DeepSpacePainter oldDelegate) => false;
 }

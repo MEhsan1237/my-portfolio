@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
+import 'package:practice_web/utils/constants.dart';
+import '../components/launch_url.dart';
 import '../models/project_model.dart';
 import 'package:practice_web/view_models/projects_view_model.dart';
-import '../components/launch_url.dart';
 
 class ProjectsView extends StatelessWidget {
   final bool animateRow1;
@@ -13,9 +12,9 @@ class ProjectsView extends StatelessWidget {
   final Key? row3Key;
   final bool animateRow3;
   final ProjectsViewModel viewModel = ProjectsViewModel();
-  
+
   ProjectsView({
-    super.key, 
+    super.key,
     this.animateRow1 = false,
     this.row2Key,
     this.animateRow2 = false,
@@ -25,7 +24,7 @@ class ProjectsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
     final bool isMobile = size.width < 900;
 
     return Container(
@@ -42,35 +41,47 @@ class ProjectsView extends StatelessWidget {
             child: _buildHeader(size),
           ),
           SizedBox(height: size.height * 0.08),
-          
+
           // Row 1
           Wrap(
             spacing: 30,
             runSpacing: 30,
             alignment: WrapAlignment.center,
-            children: viewModel.projectsRow1.map((project) => _projectCard(project, animateRow1, 200)).toList(),
+            children: viewModel.projectsRow1
+                .asMap()
+                .entries
+                .map((e) => _projectCard(e.value, animateRow1, e.key * 60))
+                .toList(),
           ),
-          
+
           SizedBox(height: size.height * 0.04),
-          
+
           // Row 2
           Wrap(
             key: row2Key,
             spacing: 30,
             runSpacing: 30,
             alignment: WrapAlignment.center,
-            children: viewModel.projectsRow2.map((project) => _projectCard(project, animateRow2, 100)).toList(),
+            children: viewModel.projectsRow2
+                .asMap()
+                .entries
+                .map((e) => _projectCard(e.value, animateRow2, e.key * 60))
+                .toList(),
           ),
-          
+
           SizedBox(height: size.height * 0.04),
-          
+
           // Row 3
           Wrap(
             key: row3Key,
             spacing: 30,
             runSpacing: 30,
             alignment: WrapAlignment.center,
-            children: viewModel.projectsRow3.map((project) => _projectCard(project, animateRow3, 150)).toList(),
+            children: viewModel.projectsRow3
+                .asMap()
+                .entries
+                .map((e) => _projectCard(e.value, animateRow3, e.key * 60))
+                .toList(),
           ),
         ],
       ),
@@ -113,7 +124,7 @@ class ProjectsView extends StatelessWidget {
     return CustomHoverCard(
       highlightColor: AppColors.primary,
       animate: animate,
-      delay: delayMs.ms,
+      delay: Duration(milliseconds: delayMs),
       padding: EdgeInsets.zero,
       child: SizedBox(
         width: 320,
@@ -121,14 +132,16 @@ class ProjectsView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(24)),
               child: Image.asset(
                 data.image,
                 height: 200,
                 width: double.infinity,
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.high,
-                isAntiAlias: true,
+                cacheWidth: 640,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.medium,
               ),
             ),
             Padding(
@@ -137,24 +150,25 @@ class ProjectsView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    children: data.tags.map((tag) => Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        tag,
-                        style: AppStyles.tagStyle,
-                      ),
-                    )).toList(),
+                    children: data.tags
+                        .map(
+                          (tag) => Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(tag, style: AppStyles.tagStyle),
+                          ),
+                        )
+                        .toList(),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    data.title,
-                    style: AppStyles.projectTitle,
-                  ),
+                  Text(data.title, style: AppStyles.projectTitle),
                   const SizedBox(height: 12),
                   Text(
                     data.description,
@@ -171,4 +185,3 @@ class ProjectsView extends StatelessWidget {
     );
   }
 }
-

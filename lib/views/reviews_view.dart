@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:practice_web/utils/constants.dart';
 import 'package:practice_web/components/custom_animations.dart';
+import 'package:practice_web/utils/constants.dart';
 import '../models/review_model.dart';
 import '../view_models/reviews_view_model.dart';
 
@@ -17,41 +16,59 @@ class ReviewsView extends StatefulWidget {
 
 class _ReviewsViewState extends State<ReviewsView> {
   final ReviewsViewModel viewModel = ReviewsViewModel();
-  late PageController _pageController;
+  late final PageController _pageController;
   int _currentPage = 0;
-  late Timer _timer;
+  Timer? _timer;
+  bool _isCarouselHovered = false;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController(viewportFraction: 0.8);
-    _timer = Timer.periodic(const Duration(seconds: 5), (Timer timer) {
-      if (_currentPage < viewModel.reviews.length - 1) {
-        _currentPage++;
-      } else {
-        _currentPage = 0;
-      }
+  }
 
-      if (_pageController.hasClients) {
-        _pageController.animateToPage(
-          _currentPage,
-          duration: const Duration(milliseconds: 1000),
-          curve: Curves.easeInOutQuart,
-        );
-      }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAutoPlay();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReviewsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncAutoPlay();
+  }
+
+  void _syncAutoPlay() {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    if (reduceMotion || !widget.animate) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    if (_timer != null) return;
+
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || _isCarouselHovered || !_pageController.hasClients) return;
+      final nextPage = (_currentPage + 1) % viewModel.reviews.length;
+      _pageController.animateToPage(
+        nextPage,
+        duration: const Duration(milliseconds: 600),
+        curve: AppMotion.easeOut,
+      );
     });
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final size = MediaQuery.sizeOf(context);
     final bool isMobile = size.width < 900;
 
     return Container(
@@ -73,20 +90,29 @@ class _ReviewsViewState extends State<ReviewsView> {
           SizedBox(height: size.height * 0.03),
           SectionAnimation(
             animate: widget.animate,
-            delay: 200.ms,
-            child: SizedBox(
-              height: isMobile ? 420 : 400,
-              child: PageView.builder(
-                controller: _pageController,
-                onPageChanged: (int page) {
-                  setState(() {
-                    _currentPage = page;
-                  });
-                },
-                itemCount: viewModel.reviews.length,
-                itemBuilder: (context, index) {
-                  return _buildReviewCard(viewModel.reviews[index], index, isMobile, size);
-                },
+            delay: const Duration(milliseconds: 120),
+            child: MouseRegion(
+              onEnter: (_) => _isCarouselHovered = true,
+              onExit: (_) => _isCarouselHovered = false,
+              child: SizedBox(
+                height: isMobile ? 420 : 400,
+                child: PageView.builder(
+                  controller: _pageController,
+                  onPageChanged: (int page) {
+                    setState(() {
+                      _currentPage = page;
+                    });
+                  },
+                  itemCount: viewModel.reviews.length,
+                  itemBuilder: (context, index) {
+                    return _buildReviewCard(
+                      viewModel.reviews[index],
+                      index,
+                      isMobile,
+                      size,
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -135,16 +161,25 @@ class _ReviewsViewState extends State<ReviewsView> {
     );
   }
 
-  Widget _buildReviewCard(ReviewModel data, int index, bool isMobile, Size size) {
-    double scale = _currentPage == index ? 1.0 : 0.85;
-    
+  Widget _buildReviewCard(
+    ReviewModel data,
+    int index,
+    bool isMobile,
+    Size size,
+  ) {
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+    final double scale = _currentPage == index ? 1.0 : 0.92;
+    final double avatarSize = isMobile ? 70 : 80;
+
     return AnimatedScale(
       scale: scale,
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeOutQuart,
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
+      curve: AppMotion.easeOut,
       child: CustomHoverCard(
         highlightColor: AppColors.primary,
-        liftUp: false, // Disables the top-right movement
+        liftUp: false,
         padding: EdgeInsets.all(isMobile ? 20 : 40),
         builder: (isHovered) => Stack(
           children: [
@@ -152,8 +187,10 @@ class _ReviewsViewState extends State<ReviewsView> {
               right: 0,
               top: 0,
               child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 300),
-                opacity: isHovered ? 0.2 : 0.05,
+                duration: reduceMotion
+                    ? Duration.zero
+                    : AppMotion.hoverDuration,
+                opacity: isHovered ? 0.18 : 0.06,
                 child: Icon(
                   Icons.format_quote_rounded,
                   size: isMobile ? 60 : 80,
@@ -165,73 +202,75 @@ class _ReviewsViewState extends State<ReviewsView> {
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                child: AnimatedScale(
-                  duration: const Duration(milliseconds: 300),
-                  scale: isHovered ? 1.02 : 1.0,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: isMobile ? 70 : 80,
-                        height: isMobile ? 70 : 80,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.primary, width: 2),
-                          image: DecorationImage(
-                            image: AssetImage(data.image),
-                            fit: BoxFit.cover,
-                            filterQuality: FilterQuality.high,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: avatarSize,
+                      height: avatarSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.primary, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.25),
+                            blurRadius: 12,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.3),
-                              blurRadius: 15,
-                            )
-                          ],
+                        ],
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          data.image,
+                          fit: BoxFit.cover,
+                          cacheWidth: 160,
+                          gaplessPlayback: true,
+                          filterQuality: FilterQuality.medium,
                         ),
                       ),
-                      SizedBox(height: size.height * 0.02),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(5, (i) {
-                          return Icon(
-                            i < data.rating ? Icons.star_rounded : Icons.star_half_rounded,
-                            color: Colors.amber,
-                            size: isMobile ? 18 : 20,
-                          );
-                        }),
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (i) {
+                        return Icon(
+                          i < data.rating
+                              ? Icons.star_rounded
+                              : Icons.star_half_rounded,
+                          color: Colors.amber,
+                          size: isMobile ? 18 : 20,
+                        );
+                      }),
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    Text(
+                      data.review,
+                      textAlign: TextAlign.center,
+                      style: AppStyles.body.copyWith(
+                        fontSize: isMobile ? 14 : 16,
+                        fontStyle: FontStyle.italic,
+                        height: 1.6,
                       ),
-                      SizedBox(height: size.height * 0.02),
-                      Text(
-                        data.review,
-                        textAlign: TextAlign.center,
-                        style: AppStyles.body.copyWith(
-                          fontSize: isMobile ? 14 : 16,
-                          fontStyle: FontStyle.italic,
-                          height: 1.6,
-                        ),
+                    ),
+                    SizedBox(height: size.height * 0.024),
+                    Text(
+                      data.name,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontSize: isMobile ? 16 : 18,
+                        fontWeight: FontWeight.bold,
                       ),
-                      SizedBox(height: size.height * 0.024),
-                      Text(
-                        data.name,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: isMobile ? 16 : 18,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                    Text(
+                      data.role,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.inter(
+                        color: AppColors.primary,
+                        fontSize: isMobile ? 12 : 14,
+                        fontWeight: FontWeight.w500,
                       ),
-                      Text(
-                        data.role,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
-                          color: AppColors.primary,
-                          fontSize: isMobile ? 12 : 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -245,16 +284,26 @@ class _ReviewsViewState extends State<ReviewsView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(viewModel.reviews.length, (index) {
-        bool isActive = _currentPage == index;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          height: 8,
-          width: isActive ? 24 : 8,
-          decoration: BoxDecoration(
-            gradient: isActive ? AppColors.primaryGradient : null,
-            color: isActive ? null : Colors.white.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(4),
+        final bool isActive = _currentPage == index;
+        return GestureDetector(
+          onTap: () {
+            _pageController.animateToPage(
+              index,
+              duration: const Duration(milliseconds: 450),
+              curve: AppMotion.easeOut,
+            );
+          },
+          child: AnimatedContainer(
+            duration: AppMotion.hoverDuration,
+            curve: AppMotion.easeOut,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            height: 8,
+            width: isActive ? 24 : 8,
+            decoration: BoxDecoration(
+              gradient: isActive ? AppColors.primaryGradient : null,
+              color: isActive ? null : Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         );
       }),
