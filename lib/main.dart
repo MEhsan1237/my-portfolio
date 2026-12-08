@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,8 @@ import 'package:practice_web/views/qualification_view.dart';
 import 'package:practice_web/views/reviews_view.dart';
 import 'package:practice_web/views/services_view.dart';
 
+late final Future<void> _firebaseInitFuture;
+
 Future<void> _initFirebase() async {
   try {
     await Firebase.initializeApp(
@@ -33,8 +36,9 @@ Future<void> _initFirebase() async {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Initialize Firebase asynchronously without blocking initial render (LCP).
-  unawaited(_initFirebase());
+  // Initialize Firebase asynchronously without blocking initial render.
+  _firebaseInitFuture = _initFirebase();
+  unawaited(_firebaseInitFuture);
   runApp(const MyApp());
 }
 
@@ -75,6 +79,8 @@ class _MyWebAppState extends State<MyWebApp> {
   final ValueNotifier<bool> _showBackToTop = ValueNotifier<bool>(false);
 
   bool _scrollCheckScheduled = false;
+  bool _isReady = false;
+  bool _setupStarted = false;
 
   @override
   void initState() {
@@ -84,6 +90,33 @@ class _MyWebAppState extends State<MyWebApp> {
       (index) => ValueNotifier<bool>(index == 0),
     );
     _scrollController.addListener(_scheduleScrollCheck);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_setupStarted) {
+      _setupStarted = true;
+      _preparePortfolio();
+    }
+  }
+
+  Future<void> _preparePortfolio() async {
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+    await Future.wait([
+      _firebaseInitFuture.timeout(
+        const Duration(milliseconds: 800),
+        onTimeout: () {},
+      ),
+      precacheImage(
+        const AssetImage('assets/images/main.pic.png'),
+        context,
+      ).catchError((_) {}),
+      if (!reduceMotion) Future.delayed(const Duration(milliseconds: 450)),
+    ]);
+
+    if (!mounted) return;
+    setState(() => _isReady = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _updateScrollState();
     });
@@ -208,70 +241,78 @@ class _MyWebAppState extends State<MyWebApp> {
   @override
   Widget build(BuildContext context) {
     final bool isMobile = MediaQuery.sizeOf(context).width < 900;
+    final bool reduceMotion = AppMotion.reduceMotion(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(80),
-        child: RepaintBoundary(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: AppColors.background.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+      appBar: !_isReady
+          ? null
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(80),
+              child: RepaintBoundary(
+                child: Container(
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.background.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(20),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: _activeIndex,
+                    builder: (context, activeIndex, _) {
+                      return AppBar(
+                        backgroundColor: Colors.transparent,
+                        elevation: 0,
+                        scrolledUnderElevation: 0,
+                        centerTitle: false,
+                        title: _buildLogo(),
+                        actions: isMobile
+                            ? null
+                            : [
+                                _navItem("Home", 0, activeIndex),
+                                _navItem("About", 1, activeIndex),
+                                _navItem("Journey", 2, activeIndex),
+                                _navItem("Projects", 3, activeIndex),
+                                _navItem("Services", 4, activeIndex),
+                                _navItem("Skills", 5, activeIndex),
+                                _navItem("Education", 6, activeIndex),
+                                _navItem("Reviews", 7, activeIndex),
+                                _navItem("Contact", 8, activeIndex),
+                                const SizedBox(width: 20),
+                              ],
+                      );
+                    },
+                  ),
                 ),
-              ],
+              ),
             ),
-            child: ValueListenableBuilder<int>(
-              valueListenable: _activeIndex,
-              builder: (context, activeIndex, _) {
-                return AppBar(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  centerTitle: false,
-                  title: _buildLogo(),
-                  actions: isMobile
-                      ? null
-                      : [
-                          _navItem("Home", 0, activeIndex),
-                          _navItem("About", 1, activeIndex),
-                          _navItem("Journey", 2, activeIndex),
-                          _navItem("Projects", 3, activeIndex),
-                          _navItem("Services", 4, activeIndex),
-                          _navItem("Skills", 5, activeIndex),
-                          _navItem("Education", 6, activeIndex),
-                          _navItem("Reviews", 7, activeIndex),
-                          _navItem("Contact", 8, activeIndex),
-                          const SizedBox(width: 20),
-                        ],
+      drawer: (isMobile && _isReady) ? _buildDrawer() : null,
+      floatingActionButton: !_isReady
+          ? null
+          : ValueListenableBuilder<bool>(
+              valueListenable: _showBackToTop,
+              builder: (context, show, _) {
+                if (!show) return const SizedBox.shrink();
+                return FloatingActionButton(
+                  mini: true,
+                  onPressed: () => _onMenuClick(0),
+                  backgroundColor: AppColors.surface,
+                  tooltip: 'Back to top',
+                  child:
+                      const Icon(Icons.keyboard_arrow_up, color: Colors.white),
                 );
               },
             ),
-          ),
-        ),
-      ),
-      drawer: isMobile ? _buildDrawer() : null,
-      floatingActionButton: ValueListenableBuilder<bool>(
-        valueListenable: _showBackToTop,
-        builder: (context, show, _) {
-          if (!show) return const SizedBox.shrink();
-          return FloatingActionButton(
-            mini: true,
-            onPressed: () => _onMenuClick(0),
-            backgroundColor: AppColors.surface,
-            tooltip: 'Back to top',
-            child: const Icon(Icons.keyboard_arrow_up, color: Colors.white),
-          );
-        },
-      ),
       body: Stack(
         children: [
           // Global Persistent Background
@@ -281,9 +322,18 @@ class _MyWebAppState extends State<MyWebApp> {
           ),
           const AnimatedBackground(),
 
-          // Portfolio Content
-          SingleChildScrollView(
-            controller: _scrollController,
+          // Smooth transition from centered startup loader to portfolio
+          AnimatedSwitcher(
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 350),
+            switchInCurve: AppMotion.easeOut,
+            switchOutCurve: AppMotion.easeOut,
+            child: !_isReady
+                ? const _StartupLoader(key: ValueKey('startup_loader'))
+                : SingleChildScrollView(
+                    key: const ValueKey('portfolio_content'),
+                    controller: _scrollController,
             child: Column(
               children: [
                 RepaintBoundary(child: HomeView(key: _keys[0])),
@@ -434,6 +484,7 @@ class _MyWebAppState extends State<MyWebApp> {
               ],
             ),
           ),
+          ),
         ],
       ),
     );
@@ -574,6 +625,129 @@ class _MyWebAppState extends State<MyWebApp> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StartupLoader extends StatefulWidget {
+  const _StartupLoader({super.key});
+
+  @override
+  State<_StartupLoader> createState() => _StartupLoaderState();
+}
+
+class _StartupLoaderState extends State<_StartupLoader>
+    with SingleTickerProviderStateMixin {
+  static const List<Color> _dotColors = [
+    AppColors.primary,
+    Color(0xFF818CF8),
+    AppColors.secondary,
+    AppColors.accent,
+  ];
+
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduceMotion(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool reduceMotion = AppMotion.reduceMotion(context);
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 24,
+            child: reduceMotion
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(_dotColors.length, (i) {
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          right: i == _dotColors.length - 1 ? 0 : 8,
+                        ),
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: _dotColors[i],
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      );
+                    }),
+                  )
+                : AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, _) {
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(_dotColors.length, (i) {
+                          final double phase =
+                              (_controller.value * 2 * math.pi) - (i * 0.75);
+                          final double wave = (math.sin(phase) + 1) * 0.5;
+                          final double dy = -7.0 * wave;
+                          final double opacity = 0.45 + 0.55 * wave;
+
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              right: i == _dotColors.length - 1 ? 0 : 8,
+                            ),
+                            child: Transform.translate(
+                              offset: Offset(0, dy),
+                              child: Opacity(
+                                opacity: opacity,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: _dotColors[i],
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      );
+                    },
+                  ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            "EHSAN",
+            style: AppStyles.sectionTag.copyWith(
+              color: AppColors.textSecondary.withValues(alpha: 0.85),
+              letterSpacing: 3,
+              fontSize: 11,
+            ),
+          ),
+        ],
       ),
     );
   }
