@@ -14,12 +14,12 @@ class HomeViewModel {
   final String description = "Architecting and developing scalable, production-ready mobile and web applications with modern technologies, clean architecture, and strong focus on performance.";
   final String profileImage = "assets/images/main.pic.png";
   
-  // Relative path to the file in your 'web' folder
+
   final String cvUrl = "cv.pdf"; 
 
   Future<void> downloadCV() async {
     try {
-      // Dynamic URL detection: This works on both Localhost and GitHub Pages
+
       final String baseUrl = Uri.base.origin + Uri.base.path;
       final String fullCvUrl = baseUrl.endsWith('/') ? '${baseUrl}cv.pdf' : '$baseUrl/cv.pdf';
       
