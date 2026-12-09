@@ -82,6 +82,7 @@ flutter:
     - assets/images/status.app.png
     - assets/images/virus.two.png
     - assets/images/resume.cv.png
+    - assets/images/img.png
 
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg

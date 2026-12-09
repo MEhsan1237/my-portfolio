@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import '../models/project_model.dart';
 
 class ProjectsViewModel {
@@ -57,6 +58,15 @@ class ProjectsViewModel {
       description: "A resume builder creates professional CVs templates and PDF export.",
       url: "https://github.com/MEhsan1237/Resume-App",
       tags: ["Flutter", "GetX", "PDF"],
+    ),
+    ProjectModel(
+      title: "Mmall",
+      image: "assets/images/img.png",
+      description:
+          "Multi-vendor shopping app with COD checkout and real-time order tracking.",
+      url: "https://github.com/MEhsan1237",
+      tags: ["Flutter", "E-Commerce", "iOS"],
+      imageFit: BoxFit.contain,
     ),
   ];
 
