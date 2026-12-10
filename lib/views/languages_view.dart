@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:practice_web/components/custom_animations.dart';
-import 'package:practice_web/utils/constants.dart';
+import '../../utils/constants.dart';
+import '../../view_models/skills_view_model.dart';
+import '../components/custom_animations.dart';
 import '../models/skill_model.dart';
-import 'package:practice_web/view_models/skills_view_model.dart';
+import 'skills/skill_category_block.dart';
+import 'skills/skill_reveal.dart';
+import 'skills/skills_constants.dart';
 
 class LanguagesView extends StatelessWidget {
   final bool animate;

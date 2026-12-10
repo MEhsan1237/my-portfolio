@@ -7,6 +7,7 @@ class ProjectsViewModel {
   const ProjectsViewModel();
 
   final List<ProjectModel> projects = const [
+    // Row 1 (All): Mmall, KhaoPiyo Restaurant Partner, ChatNova AI
     ProjectModel(
       id: 'mmall',
       title: 'Mmall',
@@ -32,16 +33,18 @@ class ProjectsViewModel {
       imageAlignment: Alignment.topCenter,
     ),
     ProjectModel(
-      id: 'news-app',
-      title: 'News App',
-      category: ProjectCategory.app,
-      image: 'assets/images/news.one.png',
+      id: 'chatnova-web',
+      title: 'ChatNova AI',
+      category: ProjectCategory.website,
+      image: 'assets/images/chat.web.png',
       description:
-          'Real-time news aggregator with category filtering and clean UI.',
-      repoUrl: 'https://github.com/MEhsan1237/news-app',
-      tags: ['Flutter', 'REST API', 'NewsAPI'],
+          'AI chatbot web app with real-time messaging, chat history, and analytics.',
+      repoUrl: 'https://github.com/MEhsan1237',
+      tags: ['React.js', 'Next.js', 'AI Chat', 'Tailwind'],
       featured: true,
     ),
+
+    // Row 2 (All): Blood Donation, StyleHub Fashion Store, Van Tracking App
     ProjectModel(
       id: 'blood-donation',
       title: 'Blood Donation',
@@ -54,14 +57,14 @@ class ProjectsViewModel {
       featured: true,
     ),
     ProjectModel(
-      id: 'room-booking',
-      title: 'Room Booking App',
-      category: ProjectCategory.app,
-      image: 'assets/images/room.book.png',
+      id: 'stylehub-web',
+      title: 'StyleHub Fashion Store',
+      category: ProjectCategory.website,
+      image: 'assets/images/fashion.web.png',
       description:
-          'Seamless room booking experience with clean architecture and GetX.',
-      repoUrl: 'https://github.com/MEhsan1237/room-booking-app',
-      tags: ['Flutter', 'GetX', 'Firebase'],
+          'Modern fashion e-commerce website with category filters, wishlist, and cart.',
+      repoUrl: 'https://github.com/MEhsan1237',
+      tags: ['React.js', 'Node.js', 'E-Commerce', 'Tailwind'],
       featured: true,
     ),
     ProjectModel(
@@ -74,6 +77,28 @@ class ProjectsViewModel {
       repoUrl: 'https://github.com/MEhsan1237/School-van-app',
       tags: ['Flutter', 'Google Maps', 'Firebase'],
       featured: true,
+    ),
+
+    // Revealed on "See More"
+    ProjectModel(
+      id: 'news-app',
+      title: 'News App',
+      category: ProjectCategory.app,
+      image: 'assets/images/news.one.png',
+      description:
+          'Real-time news aggregator with category filtering and clean UI.',
+      repoUrl: 'https://github.com/MEhsan1237/news-app',
+      tags: ['Flutter', 'REST API', 'NewsAPI'],
+    ),
+    ProjectModel(
+      id: 'room-booking',
+      title: 'Room Booking App',
+      category: ProjectCategory.app,
+      image: 'assets/images/room.book.png',
+      description:
+          'Seamless room booking experience with clean architecture and GetX.',
+      repoUrl: 'https://github.com/MEhsan1237/room-booking-app',
+      tags: ['Flutter', 'GetX', 'Firebase'],
     ),
     ProjectModel(
       id: 'quiz-app',

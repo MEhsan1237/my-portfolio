@@ -10,8 +10,13 @@ import 'project_constants.dart';
 /// The card itself is non-interactive; only explicit Live/Repo icon links trigger navigation.
 class ProjectCard extends StatefulWidget {
   final ProjectModel project;
+  final bool stretchBody;
 
-  const ProjectCard({super.key, required this.project});
+  const ProjectCard({
+    super.key,
+    required this.project,
+    this.stretchBody = false,
+  });
 
   @override
   State<ProjectCard> createState() => _ProjectCardState();
@@ -71,9 +76,10 @@ class _ProjectCardState extends State<ProjectCard> {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize:
+                widget.stretchBody ? MainAxisSize.max : MainAxisSize.min,
             children: [
-              // 16:10 Thumbnail
+              // Uniform 16:10 Thumbnail with crisp bottom edge
               ClipRRect(
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(
@@ -82,89 +88,109 @@ class _ProjectCardState extends State<ProjectCard> {
                 ),
                 child: AspectRatio(
                   aspectRatio: ProjectSectionConstants.thumbnailAspectRatio,
-                  child: ColoredBox(
-                    color: AppColors.background,
-                    child: AnimatedScale(
-                      scale: (_isHovered && !reduceMotion)
-                          ? ProjectSectionConstants.imageHoverScale
-                          : 1.0,
-                      duration: duration,
-                      curve: ProjectSectionConstants.motionCurve,
-                      child: Image.asset(
-                        widget.project.image,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fit: BoxFit.cover,
-                        alignment: widget.project.imageAlignment,
-                        cacheWidth: 640,
-                        gaplessPlayback: true,
-                        filterQuality: FilterQuality.medium,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const ColoredBox(color: AppColors.background),
+                      ClipRect(
+                        child: AnimatedScale(
+                          scale: (_isHovered && !reduceMotion)
+                              ? ProjectSectionConstants.imageHoverScale
+                              : 1.0,
+                          duration: duration,
+                          curve: ProjectSectionConstants.motionCurve,
+                          child: Image.asset(
+                            widget.project.image,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                            alignment: widget.project.imageAlignment,
+                            cacheWidth: 640,
+                            gaplessPlayback: true,
+                            filterQuality: FilterQuality.medium,
+                          ),
+                        ),
                       ),
-                    ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 1,
+                        child: ColoredBox(
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
 
-              // Body
-              Padding(
-                padding: const EdgeInsets.all(
-                  ProjectSectionConstants.cardPadding,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              widget.project.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppStyles.projectTitle.copyWith(
-                                fontSize: 18.5,
-                                height: 1.3,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildActionLinks(),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: 42,
-                      child: Text(
-                        widget.project.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppStyles.body.copyWith(
-                          fontSize: 13.5,
-                          height: 1.55,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final tag in visibleTags) _TechChip(label: tag),
-                        if (overflowCount > 0)
-                          _TechChip(label: '+$overflowCount', muted: true),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              // Body (fills remaining row height when multi-column)
+              if (widget.stretchBody)
+                Expanded(child: _buildBody(visibleTags, overflowCount))
+              else
+                _buildBody(visibleTags, overflowCount),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildBody(List<String> visibleTags, int overflowCount) {
+    return Padding(
+      padding: const EdgeInsets.all(ProjectSectionConstants.cardPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: widget.stretchBody ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    widget.project.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppStyles.projectTitle.copyWith(
+                      fontSize: 18.5,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _buildActionLinks(),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 42,
+            child: Text(
+              widget.project.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppStyles.body.copyWith(
+                fontSize: 13.5,
+                height: 1.55,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          if (widget.stretchBody) const Spacer(),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final tag in visibleTags) _TechChip(label: tag),
+              if (overflowCount > 0)
+                _TechChip(label: '+$overflowCount', muted: true),
+            ],
+          ),
+        ],
       ),
     );
   }

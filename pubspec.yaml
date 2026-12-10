@@ -83,6 +83,8 @@ flutter:
     - assets/images/virus.two.png
     - assets/images/resume.cv.png
     - assets/images/img.png
+    - assets/images/chat.web.png
+    - assets/images/fashion.web.png
     - assets/images/img_1.png
 
   #   - images/a_dot_burr.jpeg

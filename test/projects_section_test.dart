@@ -40,8 +40,29 @@ void main() {
     expect(find.byType(ProjectCard), findsNWidgets(6));
     expect(find.text('Mmall'), findsOneWidget);
     expect(find.text('KhaoPiyo Restaurant Partner'), findsOneWidget);
-    expect(find.text('See More (4)'), findsOneWidget);
+    expect(find.text('ChatNova AI'), findsOneWidget);
+    expect(find.text('Blood Donation'), findsOneWidget);
+    expect(find.text('StyleHub Fashion Store'), findsOneWidget);
+    expect(find.text('Van Tracking App'), findsOneWidget);
+    expect(find.text('See More (6)'), findsOneWidget);
     expect(find.text('Quiz App'), findsNothing);
+
+    // Every card and thumbnail in desktop 3-col rows must have identical width & height
+    final cardRects = tester
+        .widgetList<ProjectCard>(find.byType(ProjectCard))
+        .map((w) => tester.getRect(find.byWidget(w)))
+        .toList();
+    for (final rect in cardRects) {
+      expect(rect.width, closeTo(cardRects.first.width, 0.01));
+    }
+    final imageRects = tester
+        .widgetList<Image>(find.byType(Image))
+        .map((w) => tester.getRect(find.byWidget(w)))
+        .toList();
+    for (final rect in imageRects) {
+      expect(rect.width, closeTo(imageRects.first.width, 0.01));
+      expect(rect.height, closeTo(imageRects.first.height, 0.01));
+    }
   });
 
   testWidgets('See More reveals remaining projects and toggles to Show Less',
@@ -49,13 +70,14 @@ void main() {
     await tester.pumpWidget(_buildTestHarness());
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('See More (4)'));
-    await tester.tap(find.text('See More (4)'));
+    await tester.ensureVisible(find.text('See More (6)'));
+    await tester.tap(find.text('See More (6)'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(ProjectCard), findsNWidgets(10));
+    expect(find.byType(ProjectCard), findsNWidgets(12));
     expect(find.text('Quiz App'), findsOneWidget);
-    expect(find.text('Resume App'), findsOneWidget);
+    expect(find.text('ChatNova AI'), findsOneWidget);
+    expect(find.text('StyleHub Fashion Store'), findsOneWidget);
     expect(find.text('Show Less'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Show Less'));
@@ -63,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProjectCard), findsNWidgets(6));
-    expect(find.text('See More (4)'), findsOneWidget);
+    expect(find.text('See More (6)'), findsOneWidget);
   });
 
   testWidgets('Filter tabs switch categories, reset See More, and handle empty',
@@ -72,10 +94,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Expand first
-    await tester.ensureVisible(find.text('See More (4)'));
-    await tester.tap(find.text('See More (4)'));
+    await tester.ensureVisible(find.text('See More (6)'));
+    await tester.tap(find.text('See More (6)'));
     await tester.pumpAndSettle();
-    expect(find.byType(ProjectCard), findsNWidgets(10));
+    expect(find.byType(ProjectCard), findsNWidgets(12));
 
     // Switch to Apps -> resets back to 6
     await tester.ensureVisible(find.text('Apps'));
@@ -84,15 +106,17 @@ void main() {
     expect(find.byType(ProjectCard), findsNWidgets(6));
     expect(find.text('See More (4)'), findsOneWidget);
 
-    // Switch to Websites -> empty state
+    // Switch to Websites -> shows 2 website projects
     await tester.tap(find.text('Websites'));
     await tester.pumpAndSettle();
-    expect(find.byType(ProjectCard), findsNothing);
-    expect(find.text('No projects in this category yet.'), findsOneWidget);
+    expect(find.byType(ProjectCard), findsNWidgets(2));
+    expect(find.text('ChatNova AI'), findsOneWidget);
+    expect(find.text('StyleHub Fashion Store'), findsOneWidget);
 
     // Switch to SaaS -> empty state
     await tester.tap(find.text('SaaS'));
     await tester.pumpAndSettle();
+    expect(find.byType(ProjectCard), findsNothing);
     expect(find.text('No projects in this category yet.'), findsOneWidget);
   });
 
@@ -105,6 +129,11 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
     expect(find.byType(ProjectCard), findsNWidgets(6));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProjectCard), findsNWidgets(2));
+    expect(find.text('ChatNova AI'), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
@@ -136,18 +165,28 @@ void main() {
     tester.view.resetPhysicalSize();
   });
 
-  test('ProjectFilterController handles +N tech overflow & category counts',
-      () {
+  test('ProjectFilterController handles category counts and filtering', () {
     final controller = ProjectFilterController(
       projects: const ProjectsViewModel().projects,
       initialFilter: ProjectFilter.all,
     );
 
-    expect(controller.totalInFilter, 10);
+    expect(controller.totalInFilter, 12);
     expect(controller.visible.length, 6);
+    expect(
+      controller.visible.map((p) => p.id).toList(),
+      [
+        'mmall',
+        'khaopiyo-partner',
+        'chatnova-web',
+        'blood-donation',
+        'stylehub-web',
+        'van-tracking',
+      ],
+    );
     expect(controller.hasMore, isTrue);
     expect(controller.countFor(ProjectFilter.app), 10);
-    expect(controller.countFor(ProjectFilter.website), 0);
+    expect(controller.countFor(ProjectFilter.website), 2);
     expect(controller.countFor(ProjectFilter.saas), 0);
   });
 }

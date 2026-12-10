@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../components/custom_animations.dart';
+import '../models/project_model.dart';
 import '../utils/constants.dart';
 import '../view_models/projects_view_model.dart';
 import 'projects/project_constants.dart';
 import 'projects/project_filter_controller.dart';
 import 'projects/project_filter_tabs.dart';
 import 'projects/project_grid.dart';
+import 'projects/project_url_sync.dart';
 
 
 class ProjectsView extends StatefulWidget {
@@ -35,7 +37,11 @@ class _ProjectsViewState extends State<ProjectsView> {
   @override
   void initState() {
     super.initState();
-    _controller = ProjectFilterController(projects: _viewModel.projects);
+    _controller = ProjectFilterController(
+      projects: _viewModel.projects,
+      initialFilter: ProjectFilter.all,
+    );
+    replaceFilterQueryParam(ProjectFilter.all.queryValue);
   }
 
   @override

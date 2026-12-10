@@ -116,7 +116,10 @@ class _ResponsiveCardRows extends StatelessWidget {
       key: ValueKey(isNewlyRevealed ? '${project.id}_more' : project.id),
       animate: animate,
       delay: ProjectSectionConstants.mountStaggerStep * (staggerIndex % 6),
-      child: ProjectCard(project: project),
+      child: ProjectCard(
+        project: project,
+        stretchBody: columns > 1,
+      ),
     );
   }
 
@@ -147,21 +150,19 @@ class _ResponsiveCardRows extends StatelessWidget {
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: List.generate(columns, (colIndex) {
-                final itemIndex = start + colIndex;
-                final Widget child = itemIndex < end
-                    ? _buildAnimatedCard(items[itemIndex], itemIndex)
-                    : const SizedBox.shrink();
-
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      right: colIndex == columns - 1 ? 0 : spacing,
-                    ),
-                    child: child,
+              children: [
+                for (int colIndex = 0; colIndex < columns; colIndex++) ...[
+                  if (colIndex > 0) const SizedBox(width: spacing),
+                  Expanded(
+                    child: (start + colIndex) < end
+                        ? _buildAnimatedCard(
+                            items[start + colIndex],
+                            start + colIndex,
+                          )
+                        : const SizedBox.shrink(),
                   ),
-                );
-              }),
+                ],
+              ],
             ),
           ),
         );
