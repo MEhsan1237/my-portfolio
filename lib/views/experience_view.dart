@@ -35,7 +35,6 @@ class ExperienceView extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildHeader(Size size) {
     return Column(
       children: [

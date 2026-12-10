@@ -7,9 +7,7 @@ import 'projects/project_filter_controller.dart';
 import 'projects/project_filter_tabs.dart';
 import 'projects/project_grid.dart';
 
-/// Filterable, responsive Projects section.
-/// Preserves the constructor signature expected by [MyWebApp] so no other
-/// sections or shared files need modification.
+
 class ProjectsView extends StatefulWidget {
   final bool animateRow1;
   final Key? row2Key;

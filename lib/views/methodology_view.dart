@@ -17,7 +17,6 @@ class MethodologyView extends StatelessWidget {
     this.toolsKey,
     this.animateTools = false,
   });
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -220,7 +219,6 @@ class MethodologyView extends StatelessWidget {
     );
   }
 }
-
 class _AnimatedSkillItem extends StatelessWidget {
   final SkillModel data;
   final bool animate;
